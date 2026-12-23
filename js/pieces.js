@@ -1,5 +1,5 @@
-// Alle Figuren als eigene SVG-Charaktere. viewBox 0 0 100 100, Standfläche bei y = 94.
-// Weiß = helle Körper, Schwarz = dunkle Körper, damit die Seite immer erkennbar bleibt.
+// Every piece is its own SVG character. viewBox 0 0 100 100, standing on y = 94.
+// White = light bodies, black = dark bodies, so the side is always recognisable.
 
 const PAL = {
   w: { a: '#fff6e0', b: '#f0d9ae', c: '#cda86d', ink: '#22162f', lip: '#ff5d7a' },
@@ -11,23 +11,23 @@ const eye = (x, y, r = 7, dx = 0, dy = 0, ink = '#120a20') =>
 
 const plinth = p => `<path d="M20 94q-1-9 7-11h46q8 2 7 11z" fill="${p.b}"/><path d="M22 90h56l1 4H20z" fill="${p.c}" stroke="none"/><path d="M28 83q2-6 8-7h28q6 1 8 7z" fill="${p.a}"/>`;
 
-// ---------- Bauer: acht NPCs mit acht Persönlichkeitsstörungen ----------
+// ---------- Pawn: eight NPCs, eight personalities ----------
 const HATS = [
-  // a: Propellermütze
+  // a: propeller hat
   `<path d="M32 27q2-17 18-17t18 17z" fill="#ff4d4d"/><path d="M44 11q-3 7-3 16h18q0-9-3-16z" fill="#ffd23e"/><path d="M29 28q21-7 42 0" fill="none"/><path d="M50 10V5" fill="none"/><g class="prop"><ellipse cx="40" cy="4.5" rx="10" ry="3" fill="#3ec5ff"/><ellipse cx="60" cy="4.5" rx="10" ry="3" fill="#6bff6b"/></g>`,
-  // b: Deal-with-it-Brille
+  // b: deal-with-it glasses
   `<path d="M28 32h44v4h-3v5h-3v4H55v-4h-3v-5h-4v5h-3v4H34v-4h-3v-5h-3z" fill="#0b0b0b" stroke="none"/><path d="M36 36h4v3h-4zM58 36h4v3h-4z" fill="#fff" stroke="none"/>`,
-  // c: Partyhut
+  // c: party hat
   `<path d="M35 24L52 0l13 24q-15 6-30 0z" fill="#ff62c8"/><path d="M42 14l17 5M38 20l23 4" stroke="#fff" stroke-width="3" fill="none"/><circle cx="52" cy="2" r="4.5" fill="#ffd23e"/>`,
-  // d: Gaming-Headset
+  // d: gaming headset
   `<path d="M28 37q0-24 22-24t22 24" fill="none" stroke-width="8"/><path d="M28 37q0-24 22-24t22 24" fill="none" stroke="#31ff9c" stroke-width="3.5"/><rect x="21" y="31" width="11" height="17" rx="5" fill="#31ff9c"/><rect x="68" y="31" width="11" height="17" rx="5" fill="#31ff9c"/><path d="M26 47q2 10 15 9" fill="none"/><circle cx="42" cy="56" r="2.6" fill="#31ff9c"/>`,
   // e: Clown
   `<g fill="#ff3d2e"><circle cx="27" cy="28" r="9"/><circle cx="73" cy="28" r="9"/><circle cx="29" cy="19" r="7"/><circle cx="71" cy="19" r="7"/></g><circle cx="50" cy="43" r="6" fill="#ff2222"/>`,
-  // f: Verkehrshütchen
+  // f: traffic cone
   `<path d="M38 24L46 1h8l8 23z" fill="#ff7a18"/><path d="M42.500 12h15l2 6H40.500z" fill="#fff" stroke="none"/><rect x="30" y="22" width="40" height="6" rx="2" fill="#ff7a18"/>`,
-  // g: Aluhut
+  // g: tinfoil hat
   `<path d="M30 28L40 17l3-13 8 8 9-6 2 13 9 9q-20 7-41 0z" fill="#cfd8e3"/><path d="M40 17l9 8 2-13M60 6l-6 18 8-5" fill="none" stroke="#7d8a99" stroke-width="2"/>`,
-  // h: Kochmütze (let him cook)
+  // h: chef's hat (let him cook)
   `<path d="M34 27l-2-9q-7-9 3-13 6-7 15-3 9-4 15 3 10 4 3 13l-2 9z" fill="#fff"/><path d="M34 27q16-5 32 0v-6q-16-4-32 0z" fill="#e8e8f0"/>`,
 ];
 const MOUTHS = [
@@ -52,9 +52,9 @@ function pawn(c, n) {
     MOUTHS[k](p) + eyes + HATS[k];
 }
 
-// ---------- Turm ----------
+// ---------- Rook ----------
 function rookW() {
-  const p = PAL.w; // THE ROOOOK: Augenbraue, Rolli, Goldkette
+  const p = PAL.w; // THE ROOOOK: eyebrow, turtleneck, gold chain
   return plinth(p) + `
    <path d="M29 80V32h42v48z" fill="${p.a}"/><path d="M60 32h11v48H57q6-24 3-48z" fill="${p.b}" stroke="none"/><path d="M29 80V32h42v48" fill="none"/>
    <path d="M23 33V12h11v8h10v-8h12v8h10v-8h11v21q-27 6-54 0z" fill="${p.a}"/><path d="M66 20V12h11v21l-9 2z" fill="${p.b}" stroke="none"/><path d="M23 33V12h11v8h10v-8h12v8h10v-8h11v21q-27 6-54 0z" fill="none"/>
@@ -64,7 +64,7 @@ function rookW() {
    ${eye(40, 45, 6, 2, 1)}${eye(60, 45, 6, 2, 1)}
    <path d="M31 41q8-4 15 0" fill="none" stroke-width="5"/><path class="brow" d="M52 34q8-10 18-2" fill="none" stroke-width="5.500"/>`;
 }
-function rookB() { // Moai mit Zinnen
+function rookB() { // moai with battlements
   return plinth(PAL.b) + `
    <path d="M27 82q-3-22 1-50h44q4 28 1 50z" fill="#6d7488"/><path d="M60 32h12q4 28 1 50H60q6-24 0-50z" fill="#4b5166" stroke="none"/><path d="M27 82q-3-22 1-50h44q4 28 1 50z" fill="none"/>
    <path d="M24 33V11h11v8h9v-8h12v8h9v-8h11v22z" fill="#6d7488"/><path d="M65 19v-8h11v22h-9z" fill="#4b5166" stroke="none"/><path d="M24 33V11h11v8h9v-8h12v8h9v-8h11v22z" fill="none"/>
@@ -74,11 +74,11 @@ function rookB() { // Moai mit Zinnen
    <path d="M37 72q13-5 26 0-13 5-26 0z" fill="#3a4054"/><path d="M30 60l5 4M68 78l-5-3M34 24l4 4M61 26l4-3" fill="none" stroke="#3a4054" stroke-width="2"/>`;
 }
 
-// ---------- Springer ----------
+// ---------- Knight ----------
 function sneaker(x, y, c) {
   return `<g transform="translate(${x} ${y})"><path d="M0 0h9l2 4q8 0 9 6H0z" fill="${c}"/><path d="M0 8h20v3H0z" fill="#fff" stroke-width="1.800"/><path d="M4 6q5 1 9-3" stroke="#fff" stroke-width="2" fill="none"/></g>`;
 }
-function knightW() { // Gaul, unterbelichtet
+function knightW() { // horse, not very bright
   const p = PAL.w;
   return `<path d="M30 88q0-20 8-28l24-2q12 14 10 30z" fill="${p.a}"/>
    ${sneaker(24, 83, '#ff3d6e')}${sneaker(54, 83, '#ff3d6e')}
@@ -90,7 +90,7 @@ function knightW() { // Gaul, unterbelichtet
    <path class="tongue" d="M17 60q-6 10-1 17 7 3 8-5-1-7-1-12z" fill="#ff5d7a"/>
    ${eye(38, 27, 8.500, -3, 3)}${eye(54, 24, 10, 4, -3)}`;
 }
-function knightB() { // Springer-Hai mit drei Turnschuhen
+function knightB() { // knight shark with three sneakers
   return `<path d="M28 86q0-20 10-30h26q10 12 9 30z" fill="#2c3f86"/><path d="M36 86q2-18 8-24h12q6 10 5 24z" fill="#aebce8" stroke="none"/><path d="M28 86q0-20 10-30h26q10 12 9 30z" fill="none"/>
    ${sneaker(18, 83, '#1fa2ff')}${sneaker(40, 84, '#1fa2ff')}${sneaker(62, 83, '#1fa2ff')}
    <path d="M60 22L82 6q2 22-7 37z" fill="#22326e"/><path d="M69 50l16 6-14 10z" fill="#22326e"/>
@@ -101,9 +101,9 @@ function knightB() { // Springer-Hai mit drei Turnschuhen
    ${eye(33, 29, 7, -2, 2)}${eye(50, 26, 8.500, -3, 2)}<path d="M25 22l14 1M42 16l16 2" stroke-width="4.500" fill="none"/><circle cx="10" cy="38" r="1.800" fill="#120a20" stroke="none"/>`;
 }
 
-// ---------- Läufer ----------
+// ---------- Bishop ----------
 const mitre = (a, b, x = 50, y = 0, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-17 31Q-20 12 0 0q20 12 17 31-17 6-34 0z" fill="${a}"/><path d="M0 6v20M-7 14H7" stroke="${b}" stroke-width="4.500" fill="none"/><path d="M-17 27q17 6 34 0v5q-17 6-34 0z" fill="${b}"/><circle cy="0" r="3.500" fill="${b}"/></g>`;
-function bishopW() { // OIIA-Katze, heiliggesprochen
+function bishopW() { // OIIA cat, canonised
   const p = PAL.w;
   return plinth(p) + `<path d="M31 80q0-22 19-24 19 2 19 24z" fill="${p.a}"/><path d="M56 57q13 5 13 23H57q4-12-1-23z" fill="${p.b}" stroke="none"/><path d="M31 80q0-22 19-24 19 2 19 24" fill="none"/>
    <path class="tail" d="M68 77q18-2 14-18-2-7-7-4" fill="none" stroke-width="8"/><path class="tail" d="M68 77q18-2 14-18-2-7-7-4" fill="none" stroke="${p.b}" stroke-width="4"/>
@@ -112,7 +112,7 @@ function bishopW() { // OIIA-Katze, heiliggesprochen
    ${eye(39, 45, 8, 0, 0)}${eye(61, 45, 8, 0, 0)}
    <path d="M47 53h6l-3 3z" fill="#ff7d9a" stroke-width="1.500"/><path d="M50 56q-4 5-8 2M50 56q4 5 8 2" fill="none" stroke-width="2.200"/><path d="M33 54l-14-2M33 57l-13 3M67 54l14-2M67 57l13 3" fill="none" stroke-width="1.800"/>` + mitre('#fff', '#f2b705', 50, 1, 1.02);
 }
-function bishopB() { // Bombenkrokodil im Kirchendienst
+function bishopB() { // bomber crocodile in the service of the church
   return `<path d="M20 94q-1-9 7-11h46q8 2 7 11z" fill="#1f3b2b"/>
    <path d="M34 84q-2-16 6-26h22q8 12 6 26z" fill="#2f6b45"/><path d="M40 84q0-16 6-22h10q6 8 5 22z" fill="#a9d18a" stroke="none"/><path d="M34 84q-2-16 6-26h22q8 12 6 26" fill="none"/>
    <path d="M35 66L2 73q-1-9 5-11l29-6zM65 66l33 7q1-9-5-11l-29-6z" fill="#3f8558"/><circle cx="15" cy="66" r="4" fill="#ff4d4d" stroke-width="2"/><circle cx="85" cy="66" r="4" fill="#ff4d4d" stroke-width="2"/>
@@ -124,8 +124,8 @@ function bishopB() { // Bombenkrokodil im Kirchendienst
    <g class="prop"><ellipse cx="42" cy="73" rx="8" ry="2.600" fill="#ffd23e"/><ellipse cx="58" cy="73" rx="8" ry="2.600" fill="#ffd23e"/></g><circle cx="50" cy="73" r="3" fill="#ff4d4d"/>` + mitre('#7a1fa0', '#ffc928', 50, -1, .92);
 }
 
-// ---------- Dame ----------
-function queenW() { // Cappuccino-Ballerina
+// ---------- Queen ----------
+function queenW() { // cappuccino ballerina
   const p = PAL.w;
   return plinth(p) + `<path d="M43 82l2-22h10l2 22z" fill="${p.a}"/>
    <path d="M15 72q-4-7 6-8 4-8 14-6 15-7 30 0 10-2 14 6 10 1 6 8-8 6-17 2-9 6-18 1-9 5-18-1-9 4-17-2z" fill="#ff9ed2"/><path d="M22 69q12-6 28-5 16-1 28 5" fill="none" stroke="#fff" stroke-width="2.500"/>
@@ -138,7 +138,7 @@ function queenW() { // Cappuccino-Ballerina
    ${eye(41, 33, 6, 1, -1)}${eye(59, 33, 6, 1, -1)}<path d="M34 28l-4-3M37 26l-2-4M66 28l4-3M63 26l2-4" stroke-width="2.200" fill="none"/>
    <path d="M45 43q5-4 10 0-5 5-10 0z" fill="#ff3d6e"/><circle cx="34" cy="40" r="3" fill="#ffb3cf" stroke="none"/><circle cx="66" cy="40" r="3" fill="#ffb3cf" stroke="none"/>`;
 }
-function queenB() { // Diva
+function queenB() { // diva
   const p = PAL.b;
   return plinth(p) + `<path d="M31 80q3-14 11-20h16q8 6 11 20z" fill="#c4156f"/><path d="M57 60h1q8 6 11 20H58q3-10-1-20z" fill="#8a0c4c" stroke="none"/><path d="M31 80q3-14 11-20h16q8 6 11 20" fill="none"/><path d="M36 72l4 3 4-4 4 4 5-4 4 4 5-4 3 3" stroke="#ffc928" stroke-width="2.500" fill="none"/>
    <path d="M22 60Q14 28 34 20h32q20 8 12 40-8 6-14-2H36q-6 8-14 2z" fill="#17102a"/><path d="M27 54q-4-18 4-26M73 54q4-18-4-26" stroke="#5a4684" stroke-width="2.500" fill="none"/>
@@ -149,8 +149,8 @@ function queenB() { // Diva
    <circle cx="32" cy="50" r="2.500" fill="#ffc928" stroke-width="1.500"/><circle cx="68" cy="50" r="2.500" fill="#ffc928" stroke-width="1.500"/>`;
 }
 
-// ---------- König ----------
-function kingW() { // Majestät auf dem Thron. Im Thron.
+// ---------- King ----------
+function kingW() { // His Majesty on the throne. In the throne.
   return `<path d="M34 94q-2-12 3-20h26q5 8 3 20z" fill="#e6ecf5"/><path d="M54 74h9q5 8 3 20H54z" fill="#bcc7da" stroke="none"/><path d="M34 94q-2-12 3-20h26q5 8 3 20z" fill="none"/>
    <path d="M66 36h17v32H66z" fill="#f4f7fc"/><path d="M76 36h7v32h-7z" fill="#bcc7da" stroke="none"/><path d="M66 36h17v32H66z" fill="none"/><path d="M64 31h21v7H64z" fill="#fff"/><path d="M70 43h6" stroke="#ffc928" stroke-width="4" fill="none"/>
    <g class="popper"><path d="M35 62q-2-14 3-22h20q6 9 3 22z" fill="#ffcfa6"/><path d="M30 38q0-23 18-23t18 23q0 17-18 17T30 38z" fill="#ffdcb8"/><path d="M57 18q9 6 9 20 0 17-18 17 15-9 9-37z" fill="#eebd8e" stroke="none"/><path d="M30 38q0-23 18-23t18 23q0 17-18 17T30 38z" fill="none"/>
@@ -160,7 +160,7 @@ function kingW() { // Majestät auf dem Thron. Im Thron.
    <path d="M20 62h56q0 18-28 18T20 62z" fill="#fff"/><path d="M62 62h14q0 16-22 18 9-8 8-18z" fill="#bcc7da" stroke="none"/><path d="M20 62h56q0 18-28 18T20 62z" fill="none"/>
    <path d="M17 58q31-7 62 0v5q-31 7-62 0z" fill="#fff"/><path d="M26 90q-1 4-2 4h52q-1-6-9-7H35q-7 0-9 3z" fill="#e6ecf5"/>`;
 }
-function kingB() { // Absolute Kinnlade
+function kingB() { // absolute unit of a jaw
   const p = PAL.b;
   return plinth(p) + `<path d="M24 82q1-15 15-19h22q14 4 15 19z" fill="#1b1626"/><path d="M42 63l8 9 8-9z" fill="#c8c8d2"/><path d="M50 72l-4 10h8z" fill="#ff2e4d" stroke-width="2"/>
    <path d="M29 28h42l1 20-3 13-10 9H41l-10-9-3-13z" fill="#a9a9b8"/><path d="M60 28h11l1 20-3 13-10 9h-9l8-14z" fill="#7b7b8c" stroke="none"/>
@@ -176,12 +176,12 @@ const DRAW = {
 };
 
 export const NAMES = {
-  wp: ['NPC Kevin', 'NPC Ronny', 'NPC Chantal', 'NPC xX_Finn_Xx', 'NPC Horst', 'NPC Baustelle', 'NPC Attila', 'NPC Let-him-cook'],
-  bp: ['Schatten-Kevin', 'Schatten-Ronny', 'Schatten-Chantal', 'Schatten-Finn', 'Schatten-Horst', 'Schatten-Baustelle', 'Schatten-Attila', 'Schatten-Koch'],
-  wr: 'THE ROOOOK', br: 'Moai-Turm', wn: 'Gaul ohne Gedanken', bn: 'Trallala-Hai', wb: 'Papst Oiia I.', bb: 'Bombardiro Bishopilo',
-  wq: 'Cappuccina', bq: 'Diva Schachmatta', wk: 'König Klo', bk: 'Gigakönig',
+  wp: ['NPC Kevin', 'NPC Kyle', 'NPC Karen', 'NPC xX_Finn_Xx', 'NPC Gary', 'NPC Roadwork', 'NPC Tinfoil-Tim', 'NPC Let-him-cook'],
+  bp: ['Shadow Kevin', 'Shadow Kyle', 'Shadow Karen', 'Shadow Finn', 'Shadow Gary', 'Shadow Roadwork', 'Shadow Tim', 'Shadow Chef'],
+  wr: 'THE ROOOOK', br: 'Moai Rook', wn: 'No-Thoughts Horse', bn: 'Tralala Shark', wb: 'Pope Oiia', bb: 'Bombardiro Bishopilo',
+  wq: 'Cappuccina', bq: 'Diva Checkmata', wk: 'King Flush', bk: 'Giga King',
 };
-export const KIND = { p: 'Bauer', r: 'Turm', n: 'Springer', b: 'Läufer', q: 'Dame', k: 'König' };
+export const KIND = { p: 'Pawn', r: 'Rook', n: 'Knight', b: 'Bishop', q: 'Queen', k: 'King' };
 
 export function pieceName(color, type, variant = 0) {
   const n = NAMES[color + type];

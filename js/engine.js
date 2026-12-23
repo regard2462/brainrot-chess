@@ -1,4 +1,4 @@
-// Kleine Alpha-Beta-Suche. Nutzt die schnellen internen Züge von chess.js (Version ist eingecheckt, also stabil).
+// Small alpha-beta search. Uses the fast internal moves of chess.js (the version is vendored, so this is stable).
 import { Chess } from './rules.js';
 
 const EP = 8, VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };

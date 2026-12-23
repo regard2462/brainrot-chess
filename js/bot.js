@@ -1,4 +1,4 @@
-// Bot im Worker, mit Rückfall auf den Hauptthread, falls Worker gesperrt sind.
+// Runs the bot in a worker, falling back to the main thread if workers are blocked.
 import { bestMove } from './engine.js';
 let w = null, n = 0; const wait = new Map();
 function kill() { try { w?.terminate(); } catch {} w = null; for (const f of wait.values()) f.fail(); wait.clear(); }

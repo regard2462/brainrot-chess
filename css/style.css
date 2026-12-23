@@ -3,7 +3,7 @@
 @font-face{font-family:Caslon;src:url(../fonts/libre-caslon-text-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Caslon;src:url(../fonts/libre-caslon-text-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 
-/* Fünf Verwesungsstufen. Stufe 0 ist der Schachverein, Stufe 4 ist das Internet. */
+/* Five stages of decay. Stage 0 is the chess club, stage 4 is the internet. */
 :root{color-scheme:light;--shout:Anton,Impact,"Arial Narrow Bold",sans-serif}
 body{--bg:#fff;--ink:#15201a;--mute:#5a675f;--panel:#f1f4f2;--line:#c9d2cc;--pop:#2f6b4f;--popink:#fff;--sqw:#f0f0dc;--sqb:#5f8f6e;--sel:#f3d34a;--frame:#2f4a3a;--ui:Caslon,Georgia,serif;--head:Caslon,Georgia,serif;--rad:2px;--bw:1px;--sh:none;--tilt:0deg}
 body[data-rot="1"]{--bg:#ffdf3d;--ink:#17131f;--mute:#5d4d00;--panel:#fff;--line:#17131f;--pop:#ff3d7f;--popink:#17131f;--sqw:#fff7e2;--sqb:#ff8fb8;--sel:#3ee8ff;--frame:#17131f;--ui:Rubik,system-ui,sans-serif;--head:Anton,Impact,sans-serif;--rad:14px;--bw:3px;--sh:4px 4px 0 #17131f;--tilt:-.6deg}
@@ -153,8 +153,9 @@ body[data-rot="0"] button.go:not(.sq):hover{background:#255940}
   #app{padding:8px 12px 24px}header{gap:8px 12px}h1{font-size:24px}body:not([data-rot="0"]) h1{font-size:28px;-webkit-text-stroke-width:5px}
   nav{margin:0;width:100%}nav button{flex:1;padding:6px 4px}.iq{flex-basis:140px}.iq-label{display:none}
   main{--b:calc(100vw - 24px)}.left{padding:10px}#chat{font-size:14px}.actions button{padding:8px 11px;font-size:14px}
-  .cast{width:88%}fieldset span{padding:4px 12px}#start{gap:9px}#start .small{display:none}.go{padding:10px 20px;min-height:44px}
+  .cast{width:70%}#start fieldset span{padding:3px 9px}#start{gap:6px;padding:8px;justify-content:safe center}#start .small{display:none}.go{padding:10px 20px;min-height:44px}
 }
+@media(max-width:380px){#start .cast{display:none}}
 .calm .body,.calm .cast span,.calm::before,.calm .sq.ep::before{animation:none!important}
 @media(prefers-reduced-motion:reduce){body::before,.idle .body,.cast span,.sq.ep::before{animation:none!important}}
 .actions{flex-wrap:nowrap}.actions button{white-space:nowrap;padding-inline:clamp(7px,1.5vmin,16px);font-size:clamp(13px,1.9vmin,15px)}

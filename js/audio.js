@@ -1,5 +1,5 @@
-// Sound: eigenes Synth-Set in sounds/, echte Meme-Clips in sounds/memes/.
-// play('boom') spielt genau einen Sound, meme('rook') zieht einen zufälligen echten Clip der Gruppe.
+// Sound: our own synth set in sounds/, real meme clips in sounds/memes/.
+// play('boom') plays exactly one sound, meme('rook') picks a random real clip from the group.
 import { MEMES } from '../sounds/memes/list.js';
 
 let ctx = null, master, fxBus, voiceBus, musicBus, music = null, voice = null;
@@ -37,7 +37,7 @@ export async function play(n, { vol = 1, rate = 1, delay = 0, bus = 'fx', jitter
   const s = ctx.createBufferSource(), g = ctx.createGain();
   s.buffer = b; s.playbackRate.value = rate * (1 + (Math.random() - .5) * 2 * (bus === 'fx' ? jitter : 0)); g.gain.value = vol;
   s.connect(g); g.connect(bus === 'voice' ? voiceBus : fxBus); s.start(Math.max(at, ctx.currentTime));
-  if (bus === 'voice') {                         // immer nur eine Stimme gleichzeitig
+  if (bus === 'voice') {                         // only one voice at a time
     if (voice) { const v = voice; v.g.gain.setTargetAtTime(0, ctx.currentTime, .05); try { v.s.stop(ctx.currentTime + .3); } catch {} }
     voice = { s, g }; s.onended = () => { if (voice?.s === s) voice = null; };
     musicBus.gain.setTargetAtTime(.1, ctx.currentTime, .05); musicBus.gain.setTargetAtTime(.28, ctx.currentTime + b.duration, .3);
@@ -46,7 +46,7 @@ export async function play(n, { vol = 1, rate = 1, delay = 0, bus = 'fx', jitter
 }
 export const say = (n, o) => play(n, { ...o, bus: 'voice' });
 
-/** Echter Meme-Clip aus einer Gruppe, nie zweimal derselbe hintereinander. */
+/** A real meme clip from a group, never the same one twice in a row. */
 export function meme(group, o = {}) {
   const l = MEMES[group]; if (!l?.length) return Promise.resolve(0);
   let i = Math.floor(Math.random() * l.length); if (l.length > 1 && i === last[group]) i = (i + 1) % l.length;
@@ -65,7 +65,7 @@ export async function setMusic(n) {
   if (!n || !state.music) return;
   const b = await load(n); if (!b || want !== n || music || !state.music) return;
   const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = true;
-  // MP3 hat Leerlauf am Anfang/Ende. Synth-Loop ist exakt 7,5 s lang.
+  // MP3 pads the start and end with silence. The synth loop is exactly 7.5 s long.
   if (n === 'phonk') { const d = b.getChannelData(0); let i = 0; while (i < 4000 && Math.abs(d[i]) < .004) i++; s.loopStart = i / b.sampleRate; s.loopEnd = Math.min(s.loopStart + 7.5, b.duration); }
   g.gain.value = 0; g.gain.setTargetAtTime(1, ctx.currentTime, .6); s.connect(g); g.connect(musicBus); s.start(0, s.loopStart || 0); music = { n, s, g };
 }

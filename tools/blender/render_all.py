@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Rendert alle Kill-Clips der Reihe nach (wichtigste zuerst) und packt sie nach videos/.
+"""Renders all kill clips one by one (most important first) and puts them into videos/.
 
-  BRAINROT_ASSETS=... python3 render_all.py <frame-ordner> [parallel=2]
-Fertige Clips werden übersprungen, abgebrochene an der richtigen Stelle fortgesetzt.
+  BRAINROT_ASSETS=... python3 render_all.py <frame-dir> [parallel=2]
+Finished clips are skipped, interrupted ones continue where they stopped.
 """
 import json, os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -15,7 +15,7 @@ def jobs():
         yield 'enpassant', a + 'p', v + 'p'
         yield 'mate', 'xx', v + 'k'
         yield 'promote', a + 'p', a + 'q'
-    for v in 'nbqr':                       # weitere Opfer
+    for v in 'nbqr':                       # more victims
         for t in 'pnbrqk':
             for a, b in (('w', 'b'), ('b', 'w')): yield NAME[t], a + t, b + v
 
@@ -24,7 +24,7 @@ def index():
     json.dump(n, open(os.path.join(OUT, 'index.json'), 'w'), indent=0)
 
 def between(a, b):
-    """Bild zwischen a und b: beide entlang des optischen Flusses halb aufeinander zu schieben."""
+    """Frame between a and b: move both halfway towards each other along the optical flow."""
     import cv2, numpy as np
     ga, gb = cv2.cvtColor(a, cv2.COLOR_BGR2GRAY), cv2.cvtColor(b, cv2.COLOR_BGR2GRAY)
     d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(0); h, w = ga.shape
@@ -33,7 +33,7 @@ def between(a, b):
     return cv2.addWeighted(m[0], .5, m[1], .5, 0)
 
 def fill(d, out):
-    """Kopiert alle Bilder nach out und ergänzt die ausgelassenen. Der Render-Ordner bleibt unverändert."""
+    """Copies all frames to out and fills in the skipped ones. The render directory stays unchanged."""
     import cv2
     shutil.rmtree(out, ignore_errors=True); os.makedirs(out); n = sorted(int(f[:4]) for f in os.listdir(d) if f.endswith('.jpg'))
     for f in range(1, n[-1] + 1):
@@ -45,12 +45,12 @@ def run(j):
     if os.path.exists(mp4): return
     with open(fr + '.log', 'w') as log:
         r = subprocess.run(['nice', '-n', '12', sys.executable, os.path.join(HERE, 'kills.py'), s, a, v, fr], stdout=log, stderr=log)
-    if r.returncode and not os.path.exists(fr): return print('FEHLER', n, flush=True)
-    if r.returncode: return print('ABGEBROCHEN', n, flush=True)
-    fill(fr, fr + '.voll')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', fr + '.voll/%04d.jpg', '-vf', 'noise=alls=5:allf=t', '-c:v', 'libx264', '-preset', 'slow', '-crf', '25',
+    if r.returncode and not os.path.exists(fr): return print('FAILED', n, flush=True)
+    if r.returncode: return print('INTERRUPTED', n, flush=True)
+    fill(fr, fr + '.full')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', fr + '.full/%04d.jpg', '-vf', 'noise=alls=5:allf=t', '-c:v', 'libx264', '-preset', 'slow', '-crf', '25',
                     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4 + '.tmp.mp4'], check=True)
-    os.rename(mp4 + '.tmp.mp4', mp4); index(); shutil.rmtree(fr + '.voll'); print('FERTIG', n, os.path.getsize(mp4) // 1024, 'KB', flush=True)
+    os.rename(mp4 + '.tmp.mp4', mp4); index(); shutil.rmtree(fr + '.full'); print('DONE', n, os.path.getsize(mp4) // 1024, 'KB', flush=True)
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); os.makedirs(sys.argv[1], exist_ok=True)

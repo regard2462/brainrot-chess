@@ -1,4 +1,4 @@
-// Effekte: Partikel, Wackeln, Schreie, Filter, Nahaufnahmen.
+// Effects: particles, shaking, shouting, filters, close-ups.
 const $ = s => document.querySelector(s);
 export const fxState = { calm: matchMedia('(prefers-reduced-motion:reduce)').matches };
 const app = $('#app'), shouts = $('#shouts'), cv = $('#fx'), g = cv.getContext('2d');
@@ -65,13 +65,13 @@ export const fx = {
     app.animate(k, { duration: ms });
   },
   flash(c = '#fff', ms = 220, o = .85) { if (fxState.calm) return; const e = document.createElement('div'); e.className = 'flash'; e.style.background = c; shouts.append(e); anim(e, [{ opacity: o }, { opacity: 0 }], { duration: ms }).then(() => e.remove()); },
-  /** Riesentext. hold in ms. */
+  /** Giant text. hold in ms. */
   shout(txt, { size: s = 15, sub = '', color = '#fff', hold = 900, into = shouts, style = 'slam', y = 0 } = {}) {
     const e = document.createElement('div'); e.className = 'shout'; e.style.color = color; if (y) e.style.setProperty('--y', y + '%');
     const vw = Math.min(W, 1300) / 100, longest = Math.max(...txt.split(' ').map(w => w.length)), fit = Math.min(s * vw, W * .94 / (longest * .5), H * .3);
     e.style.setProperty('--fs', Math.round(Math.max(30, fit)) + 'px');
     const chars = [...txt].map(c => { const q = document.createElement('span'); q.textContent = c; return q; });
-    // Wörter zusammenhalten
+    // keep words together
     let w = document.createElement('span'); for (const c of chars) { if (c.textContent === ' ') { e.append(w, ' '); w = document.createElement('span'); } else w.append(c); } e.append(w);
     if (sub) { const q = document.createElement('small'); q.textContent = sub; e.append(q); }
     into.append(e); const tilt = rnd(-6, 6);
@@ -82,7 +82,7 @@ export const fx = {
       : [{ transform: `rotate(${tilt}deg)`, opacity: 1 }, { transform: `rotate(${tilt}deg) scale(1.07)`, opacity: 1, offset: .82 }, { transform: `rotate(${tilt}deg) scale(1.5)`, opacity: 0 }], { duration: hold + 350 });
     return a.finished.catch(() => {}).then(() => e.remove());
   },
-  /** Figur bildschirmfüllend. */
+  /** A piece filling the whole screen. */
   async closeup(svg, { c1 = '#ff2e4d', c2 = '#ffd21f', ms = 900 } = {}) {
     const e = document.createElement('div'); e.className = 'closeup'; e.innerHTML = `<div class="rays"></div>${svg}`; e.style.setProperty('--c1', c1); e.style.setProperty('--c2', c2);
     shouts.prepend(e); const f = e.querySelector('.fig');

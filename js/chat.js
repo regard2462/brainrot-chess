@@ -1,26 +1,26 @@
-// Publikum. Beginnt höflich, endet im Livechat.
+// The audience. Starts polite, ends up as a livestream chat.
 import { pick, rnd } from './fx.js';
 const el = document.querySelector('#chat');
-const FORMAL = ['Dr. Wagenknecht', 'Fr. Hildebrandt', 'Hr. Pfannkuch', 'Vereinsvorstand', 'Hr. Oberle', 'Schiedsrichter'];
-const USERS = ['xX_Bauer69_Xx', 'gabelkönig', 'levis_linker_turm', 'rizzard_wagner', 'kevin_ohne_plan', 'aura_farmer', 'moai_enjoyer', 'pipi_im_brett', 'ohio_finalboss', 'sigma_günther', 'zugzwanga', 'cappu_carla', 'elo_minus_12', 'oma_streamt', 'fianchetto_fan', 'stockfisch_stäbchen'];
+const FORMAL = ['Dr. Pemberton', 'Mrs. Hargreaves', 'Mr. Whitcombe', 'Club Committee', 'Mr. Ashworth', 'Arbiter'];
+const USERS = ['xX_Pawn69_Xx', 'fork_king', 'levys_left_rook', 'rizzard_wagner', 'kevin_no_plan', 'aura_farmer', 'moai_enjoyer', 'pawn_storm_ceo', 'ohio_finalboss', 'sigma_steve', 'zugzwanga', 'cappu_carla', 'elo_minus_12', 'grandma_streams', 'fianchetto_fan', 'stockfish_sticks'];
 const COL = ['#c2005a', '#0b5bd3', '#8a3ffc', '#a34700', '#00704a', '#b3001b', '#5b2a86'];
 const L = {
-  move0: ['Ein solider Zug.', 'Man vernimmt anerkennendes Nicken.', 'Das kennt man aus der Literatur.', 'Bitte nicht husten.', 'Klassisch. Zeitlos.', 'Tarrasch hätte das begrüßt.'],
-  move1: ['äh was war das für ein Geräusch', 'Ist der Ton Absicht?', 'ok das war weird aber weiter', 'Herr Pfannkuch, Ihr Handy!', 'war das ein Furz??', 'ich glaub mein Tab ist kaputt'],
-  move: ['bro is cooking 🔥', 'W move', 'L move', 'chat ist das real?', '💀💀💀', 'wer hat ihn kochen lassen', 'mein Opa spielt besser und der ist ein Stuhl', 'nah das ist wild', '+ aura', 'das ist crazy werk', 'kein Bruder macht sowas', 'only in ohio', 'ich hab 3 IQ vom Zugucken verloren', 'Stockfish hat das Chatten verlassen', 'POV: du hast nie Taktik geübt', '67 67 67', 'der Move riecht nach 400 Elo', 'speichert den Clip'],
-  capture: ['ER IST WEG 💀', 'RIP in Frieden', 'EMOTIONAL DAMAGE', 'nah er hat ihn GELÖSCHT', 'Familie ist informiert', 'F im chat', 'F', 'F', 'F', 'das war mein Lieblings-NPC', 'polizei ist unterwegs', 'gekocht. serviert. gegessen.'],
-  rook: ['THE ROOOOOK', 'THE ROOOOOOOOK', 'er hat den ROOK bewegt', 'THE ROOK 🗿', 'levy hat es gespürt', 'ROOOOOOOK'],
-  rooksac: ['HE SACRIFICES THE ROOOOK', 'levy weint gerade (freude)', 'THE ROOK IST TOT', 'NEIN NICHT DER ROOK'],
-  check: ['SCHACH SCHACH SCHACH', 'er ist in seinen Wänden', 'king ist cooked', 'lauf bruder LAUF'],
-  ep: ['HOLY HELL', 'google en passant', 'new response just dropped', 'actual zombie', 'ruft den exorzisten an!', 'Ziegelstein lore', 'EN PASSANT GEFORSST'],
-  epHint: ['EN PASSANT IST PFLICHT', 'mach es. MACH ES.', 'drück den bauern du feigling', 'google en passant bitte', 'ich seh ein en passant 👀'],
-  blunder: ['?????', 'BLUNDER 💀', 'er hat den Verstand eingestellt', 'das war kein Zug das war ein Hilferuf', 'uninstall schach', 'gratis Figur, wer will'],
-  brilliant: ['BRILLIANT !!', 'er sieht die Matrix', '3000 elo move', 'magnus schwitzt'],
-  promo: ['kevin hat sich hochgearbeitet', 'glow up des jahrhunderts', 'von NPC zu main character', 'W karriere'],
-  mate: ['GG', 'GG EZ', 'gg go next', 'ENTE', 'die Ente hat gesprochen', 'er ist VERNICHTET', 'touch grass', 'DAS WAR KINO'],
-  draw: ['langweiligstes finale', 'bruh', 'patt?? PATT???', 'geld zurück'],
-  undo: ['skill issue', 'er hat strg+z gedrückt im echten leben', '−1000 aura', 'feigling lol'],
-  castle: ['er zieht um', 'mietvertrag unterschrieben', 'rochade W', 'mama ich will auch rochieren'],
+  move0: ['A solid move.', 'One notices approving nods.', 'Familiar from the literature.', 'Please do not cough.', 'Classical. Timeless.', 'Tarrasch would have approved.'],
+  move1: ['uh what was that noise', 'Is the sound intentional?', 'ok that was weird but go on', 'Mr. Whitcombe, your phone!', 'was that a fart??', 'i think my tab is broken'],
+  move: ['bro is cooking 🔥', 'W move', 'L move', 'chat is this real?', '💀💀💀', 'who let him cook', 'my grandpa plays better and he is a chair', 'nah this is wild', '+ aura', 'crazy work', 'no way bro did that', 'only in ohio', 'i lost 3 IQ just watching', 'Stockfish has left the chat', 'POV: you never did a single puzzle', '67 67 67', 'this move smells like 400 elo', 'clip it'],
+  capture: ['HE IS GONE 💀', 'rest in pieces', 'EMOTIONAL DAMAGE', 'nah he DELETED him', 'the family has been notified', 'F in chat', 'F', 'F', 'F', 'that was my favourite NPC', 'police are on their way', 'cooked. served. eaten.'],
+  rook: ['THE ROOOOOK', 'THE ROOOOOOOOK', 'he moved the ROOK', 'THE ROOK 🗿', 'levy felt that', 'ROOOOOOOK'],
+  rooksac: ['HE SACRIFICES THE ROOOOK', 'levy is crying rn (joy)', 'THE ROOK IS DEAD', 'NO NOT THE ROOK'],
+  check: ['CHECK CHECK CHECK', 'he is in his walls', 'king is cooked', 'run bro RUN'],
+  ep: ['HOLY HELL', 'google en passant', 'new response just dropped', 'actual zombie', 'call the exorcist!', 'brick lore', 'EN PASSANT FORCED'],
+  epHint: ['EN PASSANT IS FORCED', 'do it. DO IT.', 'push the pawn you coward', 'google en passant please', 'i see an en passant 👀'],
+  blunder: ['?????', 'BLUNDER 💀', 'he blundered his brain', 'that was not a move that was a cry for help', 'uninstall chess', 'free piece, any takers'],
+  brilliant: ['BRILLIANT !!', 'he sees the matrix', '3000 elo move', 'magnus is sweating'],
+  promo: ['kevin worked his way up', 'glow up of the century', 'from NPC to main character', 'W career'],
+  mate: ['GG', 'GG EZ', 'gg go next', 'DUCK', 'the duck has spoken', 'he got OBLITERATED', 'touch grass', 'THIS IS CINEMA'],
+  draw: ['most boring finale ever', 'bruh', 'draw?? A DRAW???', 'refund'],
+  undo: ['skill issue', 'he pressed ctrl+z in real life', '−1000 aura', 'coward lol'],
+  castle: ['he is moving house', 'lease signed', 'castling W', 'mom i want to castle too'],
 };
 export function say(kind, n = 1, stage = 4) {
   if (kind === 'move') kind = stage === 0 ? 'move0' : stage === 1 ? 'move1' : 'move';

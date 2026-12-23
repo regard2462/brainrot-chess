@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Rendert die Kill-Cutscenes.
+"""Renders the kill cutscenes.
 
-  BRAINROT_ASSETS=assets python3 kills.py <szene> <angreifer> <opfer> <ausgabeordner> [--preview]
-  z. B.  python3 kills.py rook wr bp out/wrxbp
-Danach mit ffmpeg zu MP4 packen (siehe render_all.py).
+  BRAINROT_ASSETS=assets python3 kills.py <scene> <attacker> <victim> <output-dir> [--preview]
+  e.g.  python3 kills.py rook wr bp out/wrxbp
+Then pack the frames into an MP4 with ffmpeg (see render_all.py).
 """
 import time
 import sys, os
@@ -12,7 +12,7 @@ from lib import *
 
 
 class Time:
-    """Zeitlupe: speed(f) = Weltgeschwindigkeit, tau(f) = vergangene Weltsekunden seit Bild 1."""
+    """Slow motion: speed(f) = world speed, tau(f) = world seconds elapsed since frame 1."""
     last = None
     def __init__(s, pts, end):
         Time.last = s; s.pts = pts; s.t = [0, 0]
@@ -27,9 +27,9 @@ class Time:
 
 
 def inner_mat(code):
-    """Bruchfläche: rohes Material mit glühenden Adern."""
+    """Fracture surface: raw material with glowing veins."""
     c = (.82, .78, .72) if code[0] == 'w' else (.05, .045, .05)
-    m = mat('bruch', c, .78); nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    m = mat('fracture', c, .78); nt = m.node_tree; b = nt.nodes['Principled BSDF']
     n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 9; n.inputs['Detail'].default_value = 8
     tc = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Object'], n.inputs['Vector'])
     bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .7; bp.inputs['Distance'].default_value = .04
@@ -38,7 +38,7 @@ def inner_mat(code):
 
 
 def crowd(skip=()):
-    """Gaffer im Hintergrund. Hüpfen beim Einschlag."""
+    """Bystanders in the background. They hop on impact."""
     o = []
     for i, (c, x, y) in enumerate((('bp', -2, 2), ('wn', -1, 3), ('bk', 0, 3), ('wp', 1, 2), ('bb', 2, 3), ('wq', 3, 3), ('br', -3, 3), ('wp', -4, 2), ('bp', 4, 2), ('wb', -2, 4), ('bn', 1, 4))):
         p = piece(c, (x * SQ, y * SQ, 0), math.radians(-90 + random.uniform(-14, 14))); o.append(p)
@@ -56,7 +56,7 @@ def crowd_jump(cr, f, tm, end, h=2.2):
 
 
 def shatter(v, f, end, tm, n, code, center, vel, bias=.5, grav=-9.81, spin=9):
-    """Opfer -> Splitter ab Bild f, vel(p) liefert die Startgeschwindigkeit."""
+    """Victim -> shards from frame f on, vel(p) returns the launch velocity."""
     show(v, None, f)
     bpy.context.scene.frame_set(f); bpy.context.view_layer.update()
     ch = [m for m in (v.constraints or [])]
@@ -82,9 +82,9 @@ def go(end):
     return end
 
 
-# ------------------------------------------------------------------ Turm
+# ------------------------------------------------------------------ Rook
 def rook(A, Vc):
-    """THE ROOOOK fällt aus dem Orbit."""
+    """THE ROOOOK drops from orbit."""
     end = 92; hit = 27
     stage(); cr = crowd(); cam = Cam(32, 2.0)
     tm = Time([(1, 1), (hit + 2, 1), (hit + 5, .09), (62, .13), (76, 1)], end)
@@ -121,21 +121,21 @@ def rook(A, Vc):
 def r_z(f, hit): return 46 * (1 - ramp(f, 12, hit)) ** 1.25
 
 
-# ------------------------------------------------------------------ Springer
+# ------------------------------------------------------------------ Knight
 def knight(A, Vc):
-    """Anlauf, Rückwärtssalto, Roundhouse-Kick."""
+    """Run-up, backflip, roundhouse kick."""
     end = 88; hit = 36
     stage(); cr = crowd(); cam = Cam(36, 2.2)
     tm = Time([(1, 1), (hit + 1, 1), (hit + 4, .10), (68, .14), (78, 1)], end)
     v = piece(Vc, (0, 0, 0), math.pi); n = piece(A, (-6, 0, 0)); H = v.dimensions.z
     for f in range(1, end + 1):
-        if f <= 22:                                  # drei Galoppsprünge
+        if f <= 22:                                  # three gallop strides
             k = (f - 1) / 21; h = (k * 3) % 1
             pose(n, f, (-6.2 + 3.6 * k, 0, math.sin(h * math.pi) * .38), (0, .30 * math.cos(h * math.pi), 0))
-        elif f <= hit:                               # Salto
+        elif f <= hit:                               # backflip
             k = ramp(f, 22, hit)
             pose(n, f, (lerp(-2.6, -.62, k), 0, 1.75 * math.sin(k * math.pi * .86) + .12 * k), (0, -math.tau * ease(k) - .95 * ease(ramp(k, .6, 1)), 0))
-        else:                                        # Durchschwung und Landung
+        else:                                        # follow-through and landing
             t = tm.since(f, hit); k = min(t / .62, 1)
             z = max(0, .82 + 1.6 * t - 4.9 * t * t) if k < 1 else 0
             pose(n, f, (-.62 + 1.7 * out(k, 2), 0, z), (0, -math.tau - .95 - (math.tau - .95) * ease(k) + .07 * math.sin(t * 20) * math.exp(-t * 4) * (k >= 1), 0))
@@ -162,9 +162,9 @@ def knight(A, Vc):
     return go(end)
 
 
-# ------------------------------------------------------------------ Läufer
+# ------------------------------------------------------------------ Bishop
 def bishop(A, Vc):
-    """Ein Schnitt. Stille. Dann rutscht alles auseinander."""
+    """One cut. Silence. Then everything slides apart."""
     end = 96; slash = 24; slip = 50
     stage((1, .75, .55), (.4, .6, 1)); cr = crowd(); cam = Cam(42, 2.0)
     tm = Time([(1, 1), (slip, 1), (slip + 3, .32), (76, .32), (84, 1)], end)
@@ -175,17 +175,17 @@ def bishop(A, Vc):
         elif f <= slash + 2: k = ease(ramp(f, 18, slash + 2)); x = lerp(-2.95, 2.1, k); lean = .5 * math.sin(k * math.pi)
         else: x = 2.1 + .12 * out(ramp(f, slash + 2, slash + 14)); lean = -.16 * math.exp(-(f - slash - 2) * .2) * math.cos((f - slash) * .7)
         pose(b, f, (x, -.62, 0), (0, lean, 0))
-        # Klinge: steht aufrecht, holt aus, zieht durch, wird abgeschüttelt
+        # blade: stands upright, winds up, slashes through, gets flicked clean
         if f < 18: r = (0, lerp(0, -.7, ease(ramp(f, 6, 18))), 0); p = (x + .1, -.18, lerp(.95, 1.05, ramp(f, 6, 18)))
         elif f <= slash + 2: k = ease(ramp(f, 18, slash + 2)); r = (lerp(0, 1.15, ease(k * 2)), lerp(-.7, 1.9, k), 0); p = (x + .45 * math.sin(k * math.pi), -.12, .95 - .25 * k)
         else: k = out(ramp(f, slash + 4, slash + 20)); r = (lerp(1.15, 0, k), lerp(1.9, math.pi + .35, k), 0); p = (x - .02, -.15 - .1 * k, lerp(.7, .98, k))
         pose(kat, f, p, r)
     linear(b, kat)
     for f in range(1, slash + 1): pose(v, f, (0, 0, 0), (0, .02 * math.sin(f * 2.4) * ramp(f, 12, 18), math.pi))
-    # drei parallele Schnitte
+    # three parallel cuts
     show(v, None, slash)
     bpy.context.view_layer.update()
-    hot = mat('glut', (.9, .5, .25) if Vc[0] == 'w' else (.12, .05, .04), .6, emit=30, ecol=(1, .28, .04))
+    hot = mat('ember', (.9, .5, .25) if Vc[0] == 'w' else (.12, .05, .04), .6, emit=30, ecol=(1, .28, .04))
     e = hot.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
     for f, x in ((slash, 34), (slip, 9), (slip + 24, .5)): e.default_value = x; e.keyframe_insert('default_value', frame=f)
     no = V((-math.sin(.52), 0, math.cos(.52))); parts = []; hs = [H * .30, H * .52, H * .74]
@@ -217,9 +217,9 @@ def bishop(A, Vc):
         rigid(o, mass=1.5, fric=.03, rest=.12, kin_until=f0 + 1)
         pose(o, f0 + 1, p0 + along * (.05 + (.45 + .12 * i) / FPS), (0, -.012 * i, 0))
         pose(o, f0, p0 + along * .05, (0, 0, 0)); linear(o)
-    # Schnittblitz
+    # slash flash
     sl = add(bpy.data.meshes.new('slash'), 'slash'); bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=48, radius=1); bm.to_mesh(sl.data); bm.free()
-    sl.data.materials.append(mat('schnitt', (1, 1, 1), emit=28, ecol=(.65, .85, 1))); sl.visible_shadow = False
+    sl.data.materials.append(mat('cut', (1, 1, 1), emit=28, ecol=(.65, .85, 1))); sl.visible_shadow = False
     for f in range(slash - 2, slash + 6): pose(sl, f, (0, -.05, H * .55), (.03, -.52, 0), (2.6 * out(ramp(f, slash - 3, slash)), .02 * (1 - ramp(f, slash, slash + 5)), 1))
     show(sl, slash - 2, slash + 5)
     flash(slash, (0, -1.2, 1), 1100, (.6, .8, 1), 4)
@@ -235,9 +235,9 @@ def bishop(A, Vc):
     return go(end)
 
 
-# ------------------------------------------------------------------ Dame
+# ------------------------------------------------------------------ Queen
 def queen(A, Vc):
-    """Telekinese: heben, zerlegen, implodieren, Feierabend."""
+    """Telekinesis: lift, take apart, implode, clock out."""
     end = 100; crack = 38; imp = 62; boom = 70
     stage((.95, .7, 1), (.6, .35, 1)); cr = crowd(); cam = Cam(38, 2.0)
     tm = Time([(1, 1), (boom + 1, 1), (boom + 4, .16), (end - 10, .3)], end)
@@ -250,7 +250,7 @@ def queen(A, Vc):
     linear(v); show(v, None, crack)
     bpy.context.scene.frame_set(crack); bpy.context.view_layer.update()
     sh = fracture(v, 84, inner_mat(Vc), None, 0)
-    core = mat('kern', (1, 1, 1), emit=90, ecol=(.62, .22, 1)); ko = add(bpy.data.meshes.new('k'), 'kern'); bm = bmesh.new()
+    core = mat('core', (1, 1, 1), emit=90, ecol=(.62, .22, 1)); ko = add(bpy.data.meshes.new('k'), 'core'); bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1); bm.to_mesh(ko.data); bm.free(); ko.data.materials.append(core)
     for f in range(crack, end + 1): pose(ko, f, C, None, .015 + .075 * ease(ramp(f, crack, imp)) + .10 * ease(ramp(f, imp, boom)) if f < boom else max(0, .3 * (1 - ramp(f, boom, boom + 3))))
     show(ko, crack, boom + 3)
@@ -280,22 +280,22 @@ def queen(A, Vc):
     return go(end)
 
 
-# ------------------------------------------------------------------ König
+# ------------------------------------------------------------------ King
 def king(A, Vc):
-    """Bonk mit dem Kriegshammer, Trümmer fliegen in die Kamera."""
+    """Bonk with the war hammer, debris flies into the camera."""
     end = 92; hit = 32
     stage((1, .8, .55), (.5, .65, 1)); cr = crowd(); cam = Cam(30, 2.2)
     tm = Time([(1, 1), (hit + 1, 1), (hit + 4, .10), (70, .13), (80, 1)], end)
     v = piece(Vc, (0, 0, 0), math.pi); k_ = piece(A, (-1.75, .15, 0)); H = v.dimensions.z
     ham = prop('ornate_war_hammer', 2.9); L = ham.dimensions.z
     head_up = max((abs(p.co.x), p.co.z) for p in ham.data.vertices)[1] > 0
-    ham.data.transform(Matrix.Rotation(0 if head_up else math.pi, 4, 'Y')); ham.data.transform(Matrix.Translation((0, 0, L * .36)))   # Drehpunkt im Griff
+    ham.data.transform(Matrix.Rotation(0 if head_up else math.pi, 4, 'Y')); ham.data.transform(Matrix.Translation((0, 0, L * .36)))   # pivot in the grip
     for f in range(1, end + 1):
         back = ease(ramp(f, 4, 22)); sw = ramp(f, 26, hit) ** 2.2
         t = tm.since(f, hit) if f > hit else 0
         yaw = lerp(lerp(.2, -2.55, back), 0, sw) + (1.9 * out(min(t / .5, 1), 2) if f > hit else 0)
         lift = lerp(.15, .5, back) * (1 - sw)
-        # Stiel liegt waagerecht, Hammer kreist um den König
+        # the handle is horizontal, the hammer circles the king
         ham.rotation_mode = 'XYZ'
         pose(ham, f, (-1.35, .02, H * .62 + lift), (0, math.pi / 2 - .15 * (1 - sw), yaw))
         pose(k_, f, (-1.75, .15, .22 * math.sin(math.pi * ramp(f, 24, hit + 1))), (0, -.12 * back * (1 - sw) + .1 * sw * math.exp(-t * 5), yaw * .55))
@@ -314,9 +314,9 @@ def king(A, Vc):
     return go(end)
 
 
-# ------------------------------------------------------------------ Bauer
+# ------------------------------------------------------------------ Pawn
 def pawn(A, Vc):
-    """Bauer holt die Kanone."""
+    """The pawn fetches the cannon."""
     end = 90; fire = 34; hit = 36
     stage(); cr = crowd(); cam = Cam(36, 2.2)
     tm = Time([(1, 1), (fire - 1, 1), (fire + 1, .35), (hit + 1, .35), (hit + 3, .08), (68, .12), (78, 1)], end)
@@ -325,7 +325,7 @@ def pawn(A, Vc):
     for n, o in P.items():
         if 'ball' in n: o.hide_render = True
     b = P['cannon_01_barrel']; bb = [p.co for p in b.data.vertices]
-    # Mündung = schmaleres y-Ende suchen, Kanone auf +X drehen
+    # find the muzzle (the narrower y end) and turn the cannon to +X
     ys = [p.y for p in bb]; muz = min(ys) if abs(min(ys)) > max(ys) else max(ys)
     rotz = math.radians(90) if muz < 0 else math.radians(-90); half = abs(muz)
     zlo = min(p.co.z for o in P.values() for p in o.data.vertices); mz = sum(p.z for p in bb if abs(p.y - muz) < .1) / max(1, sum(abs(p.y - muz) < .1 for p in bb))
@@ -342,7 +342,7 @@ def pawn(A, Vc):
     mx = X + half; M = V((mx, 0, mz - zlo))
     ball = add(bpy.data.meshes.new('ball'), 'ball'); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=4, radius=.135); bm.to_mesh(ball.data); bm.free()
     for q in ball.data.polygons: q.use_smooth = True
-    ball.data.materials.append(mat('eisen', (.09, .085, .08), .38, 1)); show(ball, fire, None)
+    ball.data.materials.append(mat('iron', (.09, .085, .08), .38, 1)); show(ball, fire, None)
     th = tm.since(hit, fire); sp = (.6 - .22 - mx) / th
     for f in range(fire, end + 1):
         t = tm.since(f, fire); x = mx + sp * t if f <= hit else .38 + (t - th) * 9; pose(ball, f, (x, 0, M.z), (0, t * 20, 0))
@@ -357,7 +357,7 @@ def pawn(A, Vc):
     dust(cam, fire, end, M, 26, 2.0, .7, .62, (.62, .6, .58), 2.6, 80, tscale=lambda f: max(tm.speed(f), .22), dirv=(5.5, 0, .4))
     dust(cam, hit, end, c, 10, 2, .4, .5, tscale=tm.speed, dirv=(3, 0, .3), dens=1.4)
     flash(fire, M + V((.35, -.3, .1)), 5200, (1, .55, .18), 6); crowd_jump(cr, fire, tm, end, 1.4)
-    fl = add(ball.data.copy(), 'feuer'); fl.data.materials.clear(); fl.data.materials.append(mat('feuer', (1, .6, .2), emit=70, ecol=(1, .42, .08))); show(fl, fire, fire + 3)
+    fl = add(ball.data.copy(), 'fire'); fl.data.materials.clear(); fl.data.materials.append(mat('fire', (1, .6, .2), emit=70, ecol=(1, .42, .08))); show(fl, fire, fire + 3)
     for f in range(fire, fire + 4): pose(fl, f, M + V((.25 * (f - fire + 1), 0, 0)), None, (2.6 + (f - fire), 1.5 - .3 * (f - fire), 1.5 - .3 * (f - fire)))
     for f in range(1, end + 1):
         s = .012 + (.36 * math.exp(-(f - fire) * .22) if f >= fire else 0); k = ease(ramp(f, 1, 24)); m = ease(ramp(f, fire - 5, hit + 2)); g = ease(ramp(f, hit + 2, 70)); e = ease(ramp(f, 72, 88))
@@ -367,16 +367,16 @@ def pawn(A, Vc):
 
 # ------------------------------------------------------------------ En passant
 def enpassant(A, Vc):
-    """Ein Ziegelstein. Er ist Pflicht."""
+    """A brick. It is forced."""
     end = 96; hit = 28
     stage(); cr = crowd(); cam = Cam(34, 2.2)
     tm = Time([(1, 1), (hit + 2, 1), (hit + 5, .10), (56, .14), (66, 1)], end)
     v = piece(Vc, (0, 0, 0), math.pi); a = piece(A, (-SQ, 0, 0)); H = v.dimensions.z
-    br = add(bpy.data.meshes.new('brick'), 'Ziegel'); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(1.0, 2.1, .62), verts=bm.verts)
+    br = add(bpy.data.meshes.new('brick'), 'Brick'); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(1.0, 2.1, .62), verts=bm.verts)
     bmesh.ops.bevel(bm, geom=bm.edges[:], offset=.035, segments=3, affect='EDGES', profile=.6); bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if e.calc_length() > .4], cuts=24, use_grid_fill=True)
     for q in bm.verts:
         n = noise.noise(q.co * 3) * .018 + noise.noise(q.co * 11) * .012; q.co += q.co.normalized() * n
-    bm.to_mesh(br.data); bm.free(); m = mat('ziegel', (.34, .085, .04), .92); nt = m.node_tree; B = nt.nodes['Principled BSDF']
+    bm.to_mesh(br.data); bm.free(); m = mat('brick', (.34, .085, .04), .92); nt = m.node_tree; B = nt.nodes['Principled BSDF']
     tc = nt.nodes.new('ShaderNodeTexCoord'); nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 22; nz.inputs['Detail'].default_value = 10; nz.inputs['Roughness'].default_value = .7
     cr_ = nt.nodes.new('ShaderNodeValToRGB'); cr_.color_ramp.elements[0].color = (.10, .018, .010, 1); cr_.color_ramp.elements[1].color = (.27, .058, .030, 1); cr_.color_ramp.elements[0].position = .33; cr_.color_ramp.elements[1].position = .68
     bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .9; bp.inputs['Distance'].default_value = .03
@@ -384,7 +384,7 @@ def enpassant(A, Vc):
     br.data.materials.append(m)
     cu = bpy.data.curves.new('t', 'FONT'); cu.body = 'EN PASSANT'; cu.size = .19; cu.space_character = 1.22; cu.extrude = .008; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
     tx = bpy.data.objects.new('t', cu); bpy.context.scene.collection.objects.link(tx); tx.parent = br
-    tx.location = (0, -1.056, 0); tx.rotation_euler = (math.pi / 2, 0, 0); tx.scale = (.62, 1.5, 1); cu.materials.append(mat('farbe', (.85, .8, .7), .7))
+    tx.location = (0, -1.056, 0); tx.rotation_euler = (math.pi / 2, 0, 0); tx.scale = (.62, 1.5, 1); cu.materials.append(mat('paint', (.85, .8, .7), .7))
     for f in range(1, end + 1):
         t = tm.since(f, hit) if f > hit else 0
         z = .31 + 34 * (1 - ramp(f, 15, hit)) ** 1.3 if f < hit else .31 + abs(math.sin(min(t * 8, math.pi))) * .12
@@ -412,9 +412,9 @@ def yellow(o):
     src = l.from_socket; nt.links.new(src, h.inputs['Color']); nt.links.new(h.outputs[0], b.inputs['Base Color'])
 
 
-# ------------------------------------------------------------------ Schachmatt
+# ------------------------------------------------------------------ Checkmate
 def mate(A, Vc):
-    """Die Ente richtet."""
+    """The duck judges."""
     end = 112; hit = 38
     stage((1, .95, .85), (.5, .7, 1)); cr = crowd(); cam = Cam(30, 2.4)
     tm = Time([(1, 1), (hit + 2, 1), (hit + 5, .12), (66, .16), (78, 1)], end)
@@ -440,9 +440,9 @@ def mate(A, Vc):
     return go(end)
 
 
-# ------------------------------------------------------------------ Umwandlung
+# ------------------------------------------------------------------ Promotion
 def promote(A, Vc):
-    """Bauer lädt auf. Dame kommt raus."""
+    """The pawn charges up. A queen comes out."""
     end = 84; pop = 46
     stage((1, .8, .5), (1, .75, .35)); cr = crowd(); cam = Cam(36, 2.0)
     p = piece(A, (0, 0, 0)); q = piece(Vc, (0, 0, 0)); show(p, None, pop); show(q, pop, None)
@@ -452,7 +452,7 @@ def promote(A, Vc):
         t = (f - pop) / FPS; land = 66; z = .75 if f < 56 else (.75 * (1 - ramp(f, 56, land) ** 2)); s = 1 + .35 * math.exp(-t * 7) * math.cos(t * 22)
         pose(q, f, (0, 0, z), (0, 0, 9 * (1 - out(ramp(f, pop, 74)))), s)
     linear(p, q)
-    gl = mat('strahl', (1, .8, .35), emit=16, ecol=(1, .68, .2)); me = bpy.data.meshes.new('ray'); bm = bmesh.new(); bmesh.ops.create_cone(bm, segments=8, radius1=.006, radius2=.05, depth=5, cap_ends=False); bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, 2.6)); bm.to_mesh(me); bm.free(); me.materials.append(gl)
+    gl = mat('ray', (1, .8, .35), emit=16, ecol=(1, .68, .2)); me = bpy.data.meshes.new('ray'); bm = bmesh.new(); bmesh.ops.create_cone(bm, segments=8, radius1=.006, radius2=.05, depth=5, cap_ends=False); bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, 2.6)); bm.to_mesh(me); bm.free(); me.materials.append(gl)
     for i in range(16):
         r = add(me, 'ray'); r.visible_shadow = False; e = V([random.gauss(0, 1) for _ in range(3)]); e.z = abs(e.z); e = e.to_track_quat('Z', 'Y').to_euler(); f0 = random.randint(14, 38); show(r, f0, pop + 3)
         for f in range(f0, pop + 4): pose(r, f, (0, 0, .75 * ease(ramp(f, 6, pop)) + .35), (e.x + .01 * (f - f0), e.y, e.z + .03 * (f - f0)), (1, 1, out(ramp(f, f0, f0 + 5))))
@@ -470,7 +470,7 @@ def promote(A, Vc):
 SCENES = dict(rook=rook, knight=knight, bishop=bishop, queen=queen, king=king, pawn=pawn, enpassant=enpassant, mate=mate, promote=promote)
 
 def fast(f):
-    """In der Zeitlupe braucht es keine Bewegungsunschärfe."""
+    """Slow motion needs no motion blur."""
     return not Time.last or Time.last.speed(f) > .4
 
 
@@ -489,7 +489,7 @@ if __name__ == '__main__':
     for f in fr:
         p = f'{a[3]}/{f:04d}.jpg'
         if os.path.exists(p): continue
-        # Zwischenbilder berechnet render_all.py: in der Zeitlupe immer, am Schluss nur bei teuren Staubwolken (nie im Sprung auf den Ziegel, das verschmiert)
+        # render_all.py computes the in-between frames: always in slow motion, near the end only when dust gets expensive (never during the jump onto the brick, that smears)
         if not prev and f % 2 == 0 and f < end and (slow(f) or (dur > 20 and f > end * .6 and not (a[0] == 'enpassant' and 65 < f < 92))): continue
         t0 = time.time()
         s.render.use_motion_blur = fast(f)

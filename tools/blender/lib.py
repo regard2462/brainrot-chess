@@ -1,10 +1,10 @@
-"""Gemeinsame Bausteine für die Kill-Cutscenes (bpy >= 5)."""
+"""Shared building blocks for the kill cutscenes (bpy >= 5)."""
 import bpy, bmesh, math, random, os
 from mathutils import Vector, Matrix, Euler, noise
 
 ASSETS = os.environ.get('BRAINROT_ASSETS', 'assets')
 SCALE = 20
-SQ = .058 * SCALE          # Kantenlänge eines Felds
+SQ = .058 * SCALE          # edge length of one square
 FPS = 24
 V = Vector
 
@@ -58,7 +58,7 @@ def load_set(board=True):
             me = bake_mesh(o, SCALE)
             z = min(v.co.z for v in me.vertices)
             me.transform(Matrix.Translation((0, 0, -z)))
-            # Springer beider Farben sollen lokal nach +X schauen
+            # knights of both colours should face local +X
             if t == 'n': me.transform(Matrix.Rotation(math.radians(90 if c == 'w' else -90), 4, 'Z'))
             me.use_fake_user = True
             PIECES[c + t] = me
@@ -106,7 +106,7 @@ def prop(key, scale, center=True):
     return res[0]
 
 
-# ---------- Material & Licht ----------
+# ---------- Materials & light ----------
 def mat(name, color=(1, 1, 1), rough=.5, metal=0, emit=0, ecol=None, trans=0):
     m = bpy.data.materials.new(name); m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']
@@ -164,11 +164,11 @@ def point(loc, power, color=(1, 1, 1), r=.2):
 
 
 def stage(tint=(1, .82, .6), rim=(.45, .6, 1)):
-    """Schachbrett auf dunklem Holztisch, ein warmes Führungslicht, kaltes Kantenlicht."""
+    """Chessboard on a dark wooden table, a warm key light, a cold rim light."""
     b = load_set()
     t = add(bpy.data.meshes.new('table'), 'Table'); bm = bmesh.new()
     bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=60); bm.to_mesh(t.data); bm.free()
-    t.location.z = -.36; t.data.materials.append(mat('tisch', (.035, .018, .010), .32))
+    t.location.z = -.36; t.data.materials.append(mat('table', (.035, .018, .010), .32))
     world(strength=.22)
     area((-4, -7, 8), (0, 0, .6), 2.5, 1500, tint)
     area((5, 7, 5), (0, 0, .8), 3, 1300, rim)
@@ -208,7 +208,7 @@ def pose(o, f, loc=None, rot=None, scale=None):
 
 
 def show(o, a=None, b=None):
-    """Sichtbar nur in [a, b)."""
+    """Visible only in [a, b)."""
     for f, h in ((-10, a is not None), (a, False), (b, True)):
         if f is None: continue
         o.hide_render = h; o.keyframe_insert('hide_render', frame=f)
@@ -218,9 +218,9 @@ def keyval(owner, prop, pairs):
     for f, v in pairs: setattr(owner, prop, v); owner.keyframe_insert(prop, frame=f)
 
 
-# ---------- Bruch ----------
+# ---------- Fracture ----------
 def fracture(o, n, inner, center=None, bias=.0, cuts=None):
-    """Voronoi-Bruch. bias > 0 zieht Splitter zum Punkt center. Liefert Splitterobjekte."""
+    """Voronoi fracture. bias > 0 pulls shards towards the point center. Returns the shard objects."""
     src = bmesh.new(); src.from_mesh(o.data)
     bmesh.ops.remove_doubles(src, verts=src.verts, dist=1e-4)
     holes = [e for e in src.edges if e.is_boundary]
@@ -289,7 +289,7 @@ def ground(z=0):
 
 
 def launch(o, f, vel, spin):
-    """Impuls per kinematischem Anlauf: zwei Keyframes direkt vor dem Loslassen."""
+    """Impulse through a kinematic run-up: two keyframes right before release."""
     o.rotation_mode = 'XYZ'
     p, r = o.location.copy(), o.rotation_euler.copy()
     pose(o, f, p, r)
@@ -313,7 +313,7 @@ def linear(*objs):
 
 
 def simulate(end):
-    """Physik einmal durchrechnen und als Keyframes festschreiben. Danach ist jedes Bild einzeln renderbar."""
+    """Run the physics once and bake it into keyframes. After that every frame can be rendered on its own."""
     s = bpy.context.scene
     act = [o for o in s.rigidbody_world.collection.objects if o.rigid_body and o.rigid_body.type == 'ACTIVE']
     rec = {o: [] for o in act}
@@ -336,12 +336,12 @@ def simulate(end):
             o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion', frame=f)
         linear(o)
     mv = [(rec[o][-1].translation - rec[o][0].translation).length for o in act]
-    print('SIM', len(act), 'bewegt:', sum(x > .3 for x in mv), 'max', round(max(mv), 2), flush=True)
+    print('SIM', len(act), 'moving:', sum(x > .3 for x in mv), 'max', round(max(mv), 2), flush=True)
 
 
-# ---------- Staub, Funken, Blitz ----------
+# ---------- Dust, sparks, flash ----------
 def _puff_image(k):
-    """Staubwolke als fertige RGBA-Textur: fraktales Rauschen, von oben links beleuchtet."""
+    """Dust puff as a finished RGBA texture: fractal noise, lit from the top left."""
     import numpy as np
     n = 256; r = np.random.default_rng(k + 11); h = np.zeros((n, n)); amp = 1
     for o in range(2, 8):
@@ -368,7 +368,7 @@ def puff_mat(col, dens, k=0):
     tc = N('ShaderNodeTexCoord'); mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.5, .5, .5); mp.inputs['Location'].default_value = (.5, .5, 0)
     L(tc.outputs['Object'], mp.inputs[0]); L(mp.outputs[0], im.inputs[0])
     oi = N('ShaderNodeObjectInfo'); sep = N('ShaderNodeSeparateColor'); L(oi.outputs['Color'], sep.inputs[0])
-    lp = N('ShaderNodeLightPath'); mr = N('ShaderNodeMapRange'); mr.inputs[1].default_value = .9; mr.inputs[2].default_value = 2.6      # nie direkt vor der Linse
+    lp = N('ShaderNodeLightPath'); mr = N('ShaderNodeMapRange'); mr.inputs[1].default_value = .9; mr.inputs[2].default_value = 2.6      # never right in front of the lens
     L(lp.outputs['Ray Length'], mr.inputs[0])
     al = mul(mul(mul(im.outputs['Alpha'], sep.outputs[0]), dens * .62), mr.outputs[0])
     em = N('ShaderNodeEmission'); em.inputs[0].default_value = (*col, 1); L(mul(mul(im.outputs['Color'], .5, False), sep.outputs[1], False), em.inputs[1])
@@ -378,7 +378,7 @@ def puff_mat(col, dens, k=0):
 
 
 def dust(cam, f0, end, origin, n=22, speed=2.4, up=1.0, size=.9, col=(.55, .5, .45), dens=2.4, life=60, ring=True, tscale=lambda f: 1, dirv=None):
-    n = min(n, 9 + n * 2 // 5); life *= .72; dens *= 1.25; ms = []      # jede Wolke mehr kostet überall Renderzeit
+    n = min(n, 9 + n * 2 // 5); life *= .72; dens *= 1.25; ms = []      # every extra puff costs render time everywhere
     for k in range(3):
         me = bpy.data.meshes.new('puff'); bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=16, radius=1); bm.to_mesh(me); bm.free()
         me.materials.append(puff_mat(col, dens, k)); ms.append(me)
@@ -397,7 +397,7 @@ def dust(cam, f0, end, origin, n=22, speed=2.4, up=1.0, size=.9, col=(.55, .5, .
             if k >= .76: gone = f; break
             pose(o, f, p, None, s0 * (.35 + 1.5 * out(k * 1.6)))
             o.color = (max(0, min(1, k * 25) * (1 - k * 1.3)) ** 1.5, 1 + 3.2 * math.exp(-(f - f0) * .55), 0, 1); o.keyframe_insert('color', frame=f)
-        show(o, f0, gone)          # verblasste Wolken ganz raus, sonst kosten sie weiter Renderzeit
+        show(o, f0, gone)          # remove faded puffs completely, otherwise they keep costing render time
 
 
 def sparks(f0, end, origin, n=60, speed=6, col=(1, .45, .1), power=40, tscale=lambda f: 1, dirv=None, size=.012, life=1.1):
