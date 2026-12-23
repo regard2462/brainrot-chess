@@ -4,13 +4,17 @@ Chess with the real rules, except that every move lowers the IQ in the room. The
 
 ## Play
 
+**https://regard2462.github.io/brainrot-chess/**
+
+Or run it yourself:
+
 ```
 npm start        # http://localhost:8080
 ```
 
 There is no build step and there are no dependencies. `npm start` only needs Python 3; any other static web server works too. Opening `index.html` with a double click does not work, because browsers refuse to load modules that way.
 
-For GitHub Pages: *Settings → Pages → Deploy from a branch*, folder `/ (root)`.
+The hosted version comes from GitHub Pages (*Settings → Pages → Deploy from a branch*, folder `/ (root)`).
 
 - **Opponents:** two players on one device, or a bot: NPC, Mid or Sigma
 - **Controls:** tap, drag or keyboard
