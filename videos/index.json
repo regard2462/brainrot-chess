@@ -1,4 +1,8 @@
 [
+"bishop_wbxbp",
+"king_wkxbp",
 "knight_wnxbp",
-"rook_wrxbp"
+"pawn_wpxbp",
+"promote_wpxwq",
+"queen_wqxbp"
 ]

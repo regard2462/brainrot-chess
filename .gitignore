@@ -4,3 +4,4 @@ __pycache__/
 *.blend1
 /frames/
 .DS_Store
+*.tmp.mp4
