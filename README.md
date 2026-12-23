@@ -35,7 +35,7 @@ Für GitHub Pages: *Settings → Pages → Deploy from a branch*, Ordner `/ (roo
 ## 3D-Clips neu rendern
 
 ```
-pip install bpy pillow
+pip install bpy opencv-python-headless
 BRAINROT_ASSETS=<ordner mit den Poly-Haven-Modellen> python3 tools/blender/render_all.py <frame-ordner> 2
 ```
 

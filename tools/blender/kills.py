@@ -5,6 +5,7 @@
   z. B.  python3 kills.py rook wr bp out/wrxbp
 Danach mit ffmpeg zu MP4 packen (siehe render_all.py).
 """
+import time
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
@@ -485,10 +486,13 @@ if __name__ == '__main__':
     s.cycles.adaptive_threshold = .15; s.cycles.denoising_prefilter = 'FAST'; s.cycles.denoising_quality = 'FAST'
     os.makedirs(a[3], exist_ok=True)
     fr = [int(end * i / 15) or 1 for i in range(16)] if prev else range(1, end + 1)
+    dur = 0
     for f in fr:
         p = f'{a[3]}/{f:04d}.jpg'
-        if not prev and f % 2 == 0 and f < end and slow(f): continue        # Zwischenbild blendet render_all.py
         if os.path.exists(p): continue
+        # Zwischenbilder berechnet render_all.py: in der Zeitlupe immer, am Schluss nur bei teuren Staubwolken
+        if not prev and f % 2 == 0 and f < end and (slow(f) or (dur > 20 and f > end * .6)): continue
+        t0 = time.time()
         s.render.use_motion_blur = fast(f)
         s.frame_set(f); s.render.filepath = os.path.abspath(p); bpy.ops.render.render(write_still=True)
-        print('FRAME', a[0], f, '/', end, flush=True)
+        dur = time.time() - t0; print('FRAME', a[0], f, '/', end, flush=True)
