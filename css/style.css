@@ -157,3 +157,6 @@ body[data-rot="0"] button.go:not(.sq):hover{background:#255940}
 }
 .calm .body,.calm .cast span,.calm::before,.calm .sq.ep::before{animation:none!important}
 @media(prefers-reduced-motion:reduce){body::before,.idle .body,.cast span,.sq.ep::before{animation:none!important}}
+.actions{flex-wrap:nowrap}.actions button{white-space:nowrap;padding-inline:clamp(7px,1.5vmin,16px);font-size:clamp(13px,1.9vmin,15px)}
+#pTop,#pBottom{position:relative;z-index:6}
+body[data-rot="3"] #pBottom,body[data-rot="4"] #pBottom{margin-top:14px}
