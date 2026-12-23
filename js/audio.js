@@ -4,6 +4,7 @@ import { MEMES } from '../sounds/memes/list.js';
 
 let ctx = null, master, fxBus, voiceBus, musicBus, music = null, voice = null;
 const buf = new Map(), last = {};
+const LOUD = .55, DUCKED = .22;                  // music level, and while a voice is talking
 export const state = { sound: true, music: true };
 
 export function unlock() {
@@ -12,7 +13,7 @@ export function unlock() {
     ctx = new AC();
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -8; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .15;
     master = ctx.createGain(); fxBus = ctx.createGain(); voiceBus = ctx.createGain(); musicBus = ctx.createGain();
-    fxBus.gain.value = .75; voiceBus.gain.value = 1; musicBus.gain.value = .28;
+    fxBus.gain.value = .75; voiceBus.gain.value = 1; musicBus.gain.value = LOUD;
     fxBus.connect(master); voiceBus.connect(master); musicBus.connect(master); master.connect(lim); lim.connect(ctx.destination);
     master.gain.value = state.sound ? 1 : 0;
     ['boom', 'tick', 'pop', 'whoosh', 'hitmarker', 'explosion', 'boing', 'bonk', 'slideup', 'fart', 'sparkle'].forEach(load);
@@ -40,7 +41,7 @@ export async function play(n, { vol = 1, rate = 1, delay = 0, bus = 'fx', jitter
   if (bus === 'voice') {                         // only one voice at a time
     if (voice) { const v = voice; v.g.gain.setTargetAtTime(0, ctx.currentTime, .05); try { v.s.stop(ctx.currentTime + .3); } catch {} }
     voice = { s, g }; s.onended = () => { if (voice?.s === s) voice = null; };
-    musicBus.gain.setTargetAtTime(.1, ctx.currentTime, .05); musicBus.gain.setTargetAtTime(.28, ctx.currentTime + b.duration, .3);
+    musicBus.gain.setTargetAtTime(DUCKED, ctx.currentTime, .05); musicBus.gain.setTargetAtTime(LOUD, ctx.currentTime + b.duration, .3);
   }
   return b.duration / rate;
 }
@@ -67,7 +68,10 @@ export async function setMusic(n) {
   const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = true;
   // MP3 pads the start and end with silence. The synth loop is exactly 7.5 s long.
   if (n === 'phonk') { const d = b.getChannelData(0); let i = 0; while (i < 4000 && Math.abs(d[i]) < .004) i++; s.loopStart = i / b.sampleRate; s.loopEnd = Math.min(s.loopStart + 7.5, b.duration); }
-  g.gain.value = 0; g.gain.setTargetAtTime(1, ctx.currentTime, .6); s.connect(g); g.connect(musicBus); s.start(0, s.loopStart || 0); music = { n, s, g };
+  g.gain.value = 0; g.gain.setTargetAtTime(1, ctx.currentTime, .1); s.connect(g); g.connect(musicBus); s.start(0, s.loopStart || 0); music = { n, s, g };
 }
 export function toggleMusic(on) { state.music = on; const n = want; if (!on) { setMusic(null); want = n; } else setMusic(n); }
+// Browsers keep sound off until the first tap. Phones may also pause it after a tab switch or a call,
+// and the track may fail to load, so every tap makes sure that sound and music are running.
+for (const t of ['pointerup', 'keydown']) document.addEventListener(t, () => { if (!ctx) return; if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (want && !music) setMusic(want); }, true);
 document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });

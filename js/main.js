@@ -80,7 +80,7 @@ function turnText() {
 }
 function give(c, n) { aura[c] += n; const e = (c === (flip ? 'w' : 'b') ? $('#pTop') : $('#pBottom')).querySelector('.aura').getBoundingClientRect(); fx.text(e.left + 20, e.top, (n > 0 ? '+' : '−') + Math.abs(n).toLocaleString('en-US') + ' AURA', n > 0 ? '#35ff7a' : '#ff1744', 30); }
 async function dumber(n) {
-  iq -= n; const s = STAGES.findIndex(([m]) => iq >= m); if (s === rot) return; const up = s > rot; rot = s; document.body.dataset.rot = s; if (s) runner.start(); A.setMusic(s >= 2 ? 'phonk' : null); $('#chatTitle').textContent = ['Audience', 'Audience?', 'Live chat', 'LIVE CHAT', 'CHAT IS COOKED'][s];
+  iq -= n; const s = STAGES.findIndex(([m]) => iq >= m); if (s === rot) return; const up = s > rot; rot = s; document.body.dataset.rot = s; if (s) runner.start(); $('#chatTitle').textContent = ['Audience', 'Audience?', 'Live chat', 'LIVE CHAT', 'CHAT IS COOKED'][s];
   if (!up) return; fx.flash('#fff', 350); fx.shake(24, 700); A.play('levelup', { rate: 1.2 - s * .15 }); A.play('glass'); await fx.shout(STAGES[s][1], { size: 13, hold: 1200, sub: `Room IQ: ${iq}`, color: ['#fff', '#ffe600', '#35ff7a', '#ff62c8', '#ff9b2f'][s] });
 }
 
@@ -175,26 +175,26 @@ async function next() {
 
 // ---------- Game over ----------
 async function finish(winner) {
-  over = true; keep(); const g = gen, mate = chess.isCheckmate(), loser = winner === 'w' ? 'b' : 'w'; hud(); A.setMusic(null);
+  over = true; keep(); const g = gen, mate = chess.isCheckmate(), loser = winner === 'w' ? 'b' : 'w'; hud();
   if (mate) {
     status('Checkmate. Go touch grass.', true); const clip = `mate_xxx${loser}k`, saw = opts.cine !== 'none' && await cine.roll(clip); if (g !== gen) return; if (!saw) { A.play('nuke'); A.meme('mate'); }
     const k = [...map.values()].find(p => p.type === 'k' && p.color === loser); if (k) { const q = fx.center(k.el); fx.explode(q.x, q.y, 2); yeetVictim(k.el, k.body).then(() => { k.el.style.opacity = 0; }); }
     A.play('airhorn'); A.play('fanfare', { delay: .8 }); fx.confetti(320); fx.shake(34, 1100); fx.rain(['GG', 'EZ', 'L', 'MATE'], 26, 54); chat.say('mate', 12, 4); document.querySelectorAll(`.piece.${winner}`).forEach(p => p.classList.add('dance')); await fx.shout('CHECKMATE', { size: 15, hold: 1700, color: '#ffe600' });
   } else { status('Draw. Everybody lost.', true); A.say('v_stalemate'); A.play('trombone', { delay: .5 }); chat.say('draw', 6, 4); fx.mode('grey', 2500); await fx.shout('DRAW', { size: 18, hold: 1500, sub: 'bruh' }); }
   if (g !== gen) return; const why = mate ? `${winner === 'w' ? 'White' : 'Black'} wins. ${mode !== 'two' ? (winner === me ? 'You beat a bot with three brain cells. Impressive.' : 'You lost to a bot with three brain cells.') : 'The other one is traumatised now.'}` : chess.isStalemate() ? 'Stalemate. Nobody can move, everybody is ashamed.' : chess.isThreefoldRepetition() ? 'Same position three times. NPC behaviour.' : chess.isInsufficientMaterial() ? 'Not enough pieces left for drama.' : 'The fifty-move rule has spoken.';
-  const e = $('#ended'); e.innerHTML = `<div><h2>${mate ? 'Checkmate' : 'Draw'}</h2><div class="face">${mate ? pieceSVG(winner, 'k') : pieceSVG('w', 'p', 4)}</div><p></p><dl><dt>White's aura</dt><dd>${aura.w.toLocaleString('en-US')}</dd><dt>Black's aura</dt><dd>${aura.b.toLocaleString('en-US')}</dd><dt>Room IQ</dt><dd>${iq}</dd><dt>Moves</dt><dd>${Math.ceil(hist.length / 2)}</dd></dl><button class="go">Again, but dumber</button><button class="look">Look at the board</button></div>`; e.querySelector('p').textContent = why; e.hidden = false; e.querySelector('.go').onclick = () => { e.hidden = true; menu(); }; e.querySelector('.look').onclick = () => { e.hidden = true; }; e.querySelector('.go').focus(); busy = false; if (mate) setTimeout(() => { if (g === gen) A.meme('directed'); }, 1500);
+  const e = $('#ended'); e.innerHTML = `<div><h2>${mate ? 'Checkmate' : 'Draw'}</h2><div class="face">${mate ? pieceSVG(winner, 'k') : pieceSVG('w', 'p', 4)}</div><p></p><dl><dt>White's aura</dt><dd>${aura.w.toLocaleString('en-US')}</dd><dt>Black's aura</dt><dd>${aura.b.toLocaleString('en-US')}</dd><dt>Room IQ</dt><dd>${iq}</dd><dt>Moves</dt><dd>${Math.ceil(hist.length / 2)}</dd></dl><button class="go">Again, but dumber</button><button class="look">Look at the board</button></div>`; e.querySelector('p').textContent = why; e.hidden = false; e.querySelector('.go').onclick = () => { e.hidden = true; menu(); }; e.querySelector('.look').onclick = () => { e.hidden = true; }; e.querySelector('.go').focus(); busy = false; hud(); if (mate) setTimeout(() => { if (g === gen) A.meme('directed'); }, 1500);
 }
 
 // ---------- Shell ----------
 function menu() { $('#btnResume').hidden = !kept(); gen++; over = true; busy = false; unpick(); $('#promo').hidden = true; $('#ended').hidden = true; $('#start').hidden = false; A.hush(); status('Please take your seats.'); }
 function begin() {
-  A.unlock(); gen++; mode = document.querySelector('[name=mode]:checked').value; me = document.querySelector('[name=side]:checked').value; opts.mode = mode; opts.side = me; saveOpts(); chess = new Chess(); hist = []; over = false; busy = false; iq = 130; rot = 0; epWarned = 0; aura = { w: 0, b: 0 }; gone = { w: [], b: [] }; document.body.dataset.rot = 0; runner.stop(); A.setMusic(null); flip = mode !== 'two' && me === 'b'; document.querySelectorAll('#shouts>*,#popups>*').forEach(e => e.remove());
+  A.unlock(); gen++; mode = document.querySelector('[name=mode]:checked').value; me = document.querySelector('[name=side]:checked').value; opts.mode = mode; opts.side = me; saveOpts(); chess = new Chess(); hist = []; over = false; busy = false; iq = 130; rot = 0; epWarned = 0; aura = { w: 0, b: 0 }; gone = { w: [], b: [] }; document.body.dataset.rot = 0; runner.stop(); flip = mode !== 'two' && me === 'b'; document.querySelectorAll('#shouts>*,#popups>*').forEach(e => e.remove());
   drawBoard(); setup(startList()); chat.clear(); $('#chatTitle').textContent = 'Audience'; chat.line('Club Committee', 'Welcome to Thursday night chess. Quiet, please.'); $('#start').hidden = true; A.meme('vine', { bus: 'fx' }); A.play('tick'); cine.seen.clear(); hud(); turnText(); sqEl('e2')?.focus({ preventScroll: true }); next();
   [...map.values()].forEach((p, i) => anim(p.body, [{ transform: 'translateY(-300%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: i * 14, fill: 'backwards', easing: 'cubic-bezier(.4,0,.6,1.5)' }));
 }
 function resume() {
   const k = kept(), c = new Chess(); try { for (const { move: m } of k.hist) c.move({ from: m.from, to: m.to, promotion: m.promotion }); } catch { try { localStorage.removeItem(KEEP); } catch {} $('#btnResume').hidden = true; return; }
-  A.unlock(); gen++; ({ mode, me, hist } = k); opts.mode = mode; opts.side = me; saveOpts(); apply(); sideRow(); chess = c; over = false; busy = false; epWarned = 0; ({ iq, aura, gone } = k.now); rot = 0; document.body.dataset.rot = 0; runner.stop(); A.setMusic(null); flip = mode !== 'two' && me === 'b';
+  A.unlock(); gen++; ({ mode, me, hist } = k); opts.mode = mode; opts.side = me; saveOpts(); apply(); sideRow(); chess = c; over = false; busy = false; epWarned = 0; ({ iq, aura, gone } = k.now); rot = 0; document.body.dataset.rot = 0; runner.stop(); flip = mode !== 'two' && me === 'b';
   drawBoard(); setup(k.now.list); $('#start').hidden = true; chat.line('Club Committee', 'Oh. You are back.'); dumber(0); hud(); turnText(); next();
 }
 function undo() {
@@ -215,7 +215,7 @@ const sideRow = () => { $('#fSide').hidden = document.querySelector('[name=mode]
 $('#soundboard').innerHTML = Object.values(MEMES).flat().map(f => `<button data-f="${f}"></button>`).join(''); $('#soundboard').querySelectorAll('button').forEach(b => { b.textContent = LABELS[b.dataset.f].replace('Levy Rozman (GothamChess): ', 'Levy: ').replace('Levy Rozman: ', 'Levy: '); });
 $('#soundboard').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { A.unlock(); A.say('memes/' + b.dataset.f); } };
 
-apply(); sound(opts.sound); music(opts.music); sideRow(); $('#cast').innerHTML = ['wr', 'bn', 'wk', 'bb', 'wq', 'br'].map(c => `<span>${pieceSVG(c[0], c[1])}</span>`).join('');
+apply(); sound(opts.sound); music(opts.music); A.unlock(); A.setMusic('phonk'); sideRow(); $('#cast').innerHTML = ['wr', 'bn', 'wk', 'bb', 'wq', 'br'].map(c => `<span>${pieceSVG(c[0], c[1])}</span>`).join('');
 chess = new Chess(); hist = []; flip = false; drawBoard(); setup(startList()); hud(); chat.line('Club Committee', 'Welcome to Thursday night chess. Quiet, please.'); chat.line('Dr. Pemberton', 'I look forward to a civilised game.'); $('#btnResume').hidden = !kept(); $(kept() ? '#btnResume' : '#btnStart').focus({ preventScroll: true });
 
 // For tests and the curious: brainrot.event('pipe'), brainrot.load(fen)
