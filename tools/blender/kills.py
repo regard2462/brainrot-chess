@@ -489,8 +489,8 @@ if __name__ == '__main__':
     for f in fr:
         p = f'{a[3]}/{f:04d}.jpg'
         if os.path.exists(p): continue
-        # Zwischenbilder berechnet render_all.py: in der Zeitlupe immer, am Schluss nur bei teuren Staubwolken
-        if not prev and f % 2 == 0 and f < end and (slow(f) or (dur > 20 and f > end * .6)): continue
+        # Zwischenbilder berechnet render_all.py: in der Zeitlupe immer, am Schluss nur bei teuren Staubwolken (nie im Sprung auf den Ziegel, das verschmiert)
+        if not prev and f % 2 == 0 and f < end and (slow(f) or (dur > 20 and f > end * .6 and not (a[0] == 'enpassant' and 65 < f < 92))): continue
         t0 = time.time()
         s.render.use_motion_blur = fast(f)
         s.frame_set(f); s.render.filepath = os.path.abspath(p); bpy.ops.render.render(write_still=True)
