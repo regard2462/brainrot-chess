@@ -382,10 +382,9 @@ def enpassant(A, Vc):
     bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .9; bp.inputs['Distance'].default_value = .03
     L = nt.links.new; L(tc.outputs['Object'], nz.inputs['Vector']); L(nz.outputs['Fac'], cr_.inputs[0]); L(cr_.outputs[0], B.inputs['Base Color']); L(nz.outputs['Fac'], bp.inputs['Height']); L(bp.outputs[0], B.inputs['Normal'])
     br.data.materials.append(m)
-    if True:
-        cu = bpy.data.curves.new('t', 'FONT'); cu.body = 'EN PASSANT'; cu.size = .185; cu.extrude = .012; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
-    cu.size = .19; tx = bpy.data.objects.new('t', cu); bpy.context.scene.collection.objects.link(tx); tx.parent = br
-    tx.location = (0, -1.056, 0); tx.rotation_euler = (math.pi / 2, 0, 0); tx.scale = (.72, 1.5, 1); cu.materials.append(mat('praegung', (.035, .008, .005), .95))
+    cu = bpy.data.curves.new('t', 'FONT'); cu.body = 'EN PASSANT'; cu.size = .19; cu.space_character = 1.22; cu.extrude = .008; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
+    tx = bpy.data.objects.new('t', cu); bpy.context.scene.collection.objects.link(tx); tx.parent = br
+    tx.location = (0, -1.056, 0); tx.rotation_euler = (math.pi / 2, 0, 0); tx.scale = (.62, 1.5, 1); cu.materials.append(mat('farbe', (.85, .8, .7), .7))
     for f in range(1, end + 1):
         t = tm.since(f, hit) if f > hit else 0
         z = .31 + 34 * (1 - ramp(f, 15, hit)) ** 1.3 if f < hit else .31 + abs(math.sin(min(t * 8, math.pi))) * .12

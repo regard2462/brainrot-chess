@@ -25,7 +25,7 @@ def quality(s, w=960, h=540, spp=24):
     c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .06
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
     c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 4
-    c.transparent_max_bounces = 14
+    c.transparent_max_bounces = 64
     c.caustics_reflective = c.caustics_refractive = False
     c.sample_clamp_indirect = 4
     r.use_motion_blur = True; r.motion_blur_shutter = .5
@@ -378,7 +378,7 @@ def puff_mat(col, dens, k=0):
 
 
 def dust(cam, f0, end, origin, n=22, speed=2.4, up=1.0, size=.9, col=(.55, .5, .45), dens=2.4, life=60, ring=True, tscale=lambda f: 1, dirv=None):
-    ms = []
+    n = min(n, 9 + n * 2 // 5); life *= .72; dens *= 1.25; ms = []      # jede Wolke mehr kostet überall Renderzeit
     for k in range(3):
         me = bpy.data.meshes.new('puff'); bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=16, radius=1); bm.to_mesh(me); bm.free()
         me.materials.append(puff_mat(col, dens, k)); ms.append(me)
@@ -390,12 +390,14 @@ def dust(cam, f0, end, origin, n=22, speed=2.4, up=1.0, size=.9, col=(.55, .5, .
         p = V(origin) + V((random.uniform(-.2, .2), random.uniform(-.2, .2), random.uniform(.05, .3)))
         s0 = size * random.uniform(.5, 1.1); roll = random.uniform(0, 6); age = 0; spin = random.uniform(-.6, .6)
         c = o.constraints.new('COPY_ROTATION'); c.target = cam.o
-        show(o, f0, min(end + 1, f0 + life + 40))
+        gone = end + 1
         for f in range(f0, end + 1):
             dt = tscale(f) / FPS; age += dt; v *= math.exp(-2.2 * dt); p = p + v * dt + V((0, 0, .12 * dt))
             k = age * FPS / life
+            if k >= .76: gone = f; break
             pose(o, f, p, None, s0 * (.35 + 1.5 * out(k * 1.6)))
-            o.color = (max(0, min(1, k * 25) * (1 - k * 1.25)) ** 1.5, 1 + 3.2 * math.exp(-(f - f0) * .55), 0, 1); o.keyframe_insert('color', frame=f)
+            o.color = (max(0, min(1, k * 25) * (1 - k * 1.3)) ** 1.5, 1 + 3.2 * math.exp(-(f - f0) * .55), 0, 1); o.keyframe_insert('color', frame=f)
+        show(o, f0, gone)          # verblasste Wolken ganz raus, sonst kosten sie weiter Renderzeit
 
 
 def sparks(f0, end, origin, n=60, speed=6, col=(1, .45, .1), power=40, tscale=lambda f: 1, dirv=None, size=.012, life=1.1):
