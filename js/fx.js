@@ -76,7 +76,9 @@ export const fx = {
     if (sub) { const q = document.createElement('small'); q.textContent = sub; e.append(q); }
     into.append(e); const tilt = rnd(-6, 6);
     if (style === 'slam') chars.forEach((c, i) => c.animate([{ transform: 'scale(4) rotate(20deg)', opacity: 0 }, { transform: 'scale(.9)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 230, delay: i * 22, fill: 'backwards' }));
-    if (style === 'grow') chars.forEach((c, i) => c.animate([{ transform: `translate(${rnd(-6, 6)}px,${rnd(-6, 6)}px)` }, { transform: `translate(${rnd(-9, 9)}px,${rnd(-9, 9)}px) scale(1.08)` }], { duration: 70, iterations: Math.ceil(hold / 70), direction: 'alternate' }));
+    // Jitter in em: fixed pixels push small letters over each other on phones (THE ROOOOK turned into THE FOOOOK).
+    if (style === 'grow') e.classList.add('grow');
+    if (style === 'grow') chars.forEach((c, i) => c.animate([{ transform: `translate(${rnd(-.03, .03)}em,${rnd(-.04, .04)}em)` }, { transform: `translate(${rnd(-.03, .03)}em,${rnd(-.05, .05)}em) scale(1.03)` }], { duration: 70, iterations: Math.ceil(hold / 70), direction: 'alternate' }));
     const a = e.animate(style === 'grow'
       ? [{ transform: `scale(.35) rotate(${tilt}deg)`, opacity: 1 }, { transform: `scale(1.18) rotate(${tilt * .5}deg)`, opacity: 1, offset: .86 }, { transform: `scale(2.2) rotate(${tilt}deg)`, opacity: 0 }]
       : [{ transform: `rotate(${tilt}deg)`, opacity: 1 }, { transform: `rotate(${tilt}deg) scale(1.07)`, opacity: 1, offset: .82 }, { transform: `rotate(${tilt}deg) scale(1.5)`, opacity: 0 }], { duration: hold + 350 });

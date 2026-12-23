@@ -114,7 +114,7 @@ body[data-rot="0"] button.go:not(.sq):hover{background:#255940}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:120}
 #shouts{position:fixed;inset:0;pointer-events:none;z-index:130;overflow:hidden}
 .shout{position:absolute;left:50%;top:var(--y,42%);translate:-50% -50%;width:min(96vw,1200px);text-align:center;font:400 var(--fs,120px)/.95 var(--shout);text-transform:uppercase;color:#fff;-webkit-text-stroke:.13em #120a20;paint-order:stroke fill;text-wrap:balance}
-.shout span{display:inline-block;white-space:pre}.shout small{display:block;font-size:.3em;-webkit-text-stroke:.22em #120a20;margin-top:.3em}
+.shout span{display:inline-block;white-space:pre}.shout.grow>span>span{margin-right:.035em}.shout small{display:block;font-size:.3em;-webkit-text-stroke:.22em #120a20;margin-top:.3em}
 .face{position:absolute;filter:none}
 .closeup{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
 .closeup .rays{position:absolute;inset:-60%;background:repeating-conic-gradient(var(--c1,#ff2e4d) 0 8deg,var(--c2,#ffd21f) 8deg 16deg)}
