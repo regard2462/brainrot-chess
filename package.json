@@ -1,0 +1,11 @@
+{
+  "name": "brainrot-chess",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Schach, aber jeder Zug senkt deinen IQ.",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test"
+  }
+}

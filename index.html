@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Brainrot Chess</title>
+<meta name="claude:search" content="Brainrot Chess ist ein spielbares Schachspiel im Browser, bei dem jeder Zug eine übertriebene Meme-Animation mit Sound auslöst. Man spielt zu zweit oder gegen einen Bot, En passant ist immer Pflicht, und geschlagene Figuren sterben in 3D-Killcams. Die Seite beginnt als seriöser Schachverein und wird mit jedem Zug bunter und lauter. Auch: Meme-Schach, chess game, brainrot game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Schach, aber jeder Zug senkt deinen IQ. En passant ist Pflicht.">
+<meta name="theme-color" content="#2f6b4f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M18 40V12h14v10h12V12h12v10h12V12h14v28z' fill='%23ffd21f' stroke='%23120a20' stroke-width='6'/%3E%3Cpath d='M26 92V40h48v52z' fill='%23ffd21f' stroke='%23120a20' stroke-width='6'/%3E%3Ccircle cx='40' cy='58' r='8' fill='%23fff' stroke='%23120a20' stroke-width='4'/%3E%3Ccircle cx='62' cy='58' r='8' fill='%23fff' stroke='%23120a20' stroke-width='4'/%3E%3Cpath d='M36 76h28' stroke='%23120a20' stroke-width='7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-rot="0">
+<div id="app">
+  <header>
+    <h1><span class="t0">Brainrot Chess</span></h1>
+    <div class="iq" aria-live="off"><span class="iq-label">IQ im Raum</span><div class="iq-bar"><i id="iqFill"></i></div><b id="iqNum">130</b></div>
+    <nav>
+      <button id="btnSound" aria-pressed="true" title="Ton an/aus (M)">Ton an</button>
+      <button id="btnMusic" aria-pressed="true" title="Musik an/aus">Musik an</button>
+      <button id="btnSettings">Einstellungen</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="side left" aria-label="Publikum">
+      <h2 id="chatTitle">Publikum</h2>
+      <ol id="chat"></ol>
+    </section>
+
+    <section class="center">
+      <div class="player" id="pTop"><span class="who"></span><span class="dead"></span><span class="aura"><b>0</b> Aura</span></div>
+      <div id="stage">
+        <div id="board" role="grid" aria-label="Schachbrett"></div>
+        <div id="start" role="dialog" aria-label="Neues Spiel">
+          <div class="cast" id="cast" aria-hidden="true"></div>
+          <p class="big">Schach, aber jeder Zug senkt deinen IQ.</p>
+          <fieldset id="fMode"><legend>Gegner</legend>
+            <label><input type="radio" name="mode" value="two" id="m-two"><span>Zu zweit</span></label>
+            <label><input type="radio" name="mode" value="npc" id="m-npc" checked><span>NPC</span></label>
+            <label><input type="radio" name="mode" value="mid" id="m-mid"><span>Mid</span></label>
+            <label><input type="radio" name="mode" value="sigma" id="m-sigma"><span>Sigma</span></label>
+          </fieldset>
+          <fieldset id="fSide"><legend>Du spielst</legend>
+            <label><input type="radio" name="side" value="w" id="s-w" checked><span>Weiß</span></label>
+            <label><input type="radio" name="side" value="b" id="s-b"><span>Schwarz</span></label>
+          </fieldset>
+          <button id="btnStart" class="go">Gehirn ausschalten</button>
+          <p class="small">Laut. Blinkt. En passant ist Pflicht.</p>
+        </div>
+        <div id="promo" role="dialog" aria-label="Umwandlung" hidden></div>
+      </div>
+      <div class="player" id="pBottom"><span class="who"></span><span class="dead"></span><span class="aura"><b>0</b> Aura</span></div>
+      <p id="status" role="status">Bitte nehmen Sie Platz.</p>
+      <div class="actions">
+        <button id="btnNew">Neues Spiel</button>
+        <button id="btnUndo">Zug zurück (−1000 Aura)</button>
+        <button id="btnFlip">Brett drehen</button>
+      </div>
+    </section>
+
+    <section class="side right" aria-label="Aufmerksamkeitshilfe">
+      <div id="runnerBox"><canvas id="runner" aria-label="Endlos-Läufer als Ablenkung. Tippen zum Springen."></canvas><div id="quiet"><b>Ruhe bitte!</b><span>Am Nachbarbrett wird gedacht.</span></div></div>
+      <details id="moves"><summary>Partieformular</summary><ol id="moveList"></ol></details>
+      <details id="sb"><summary>Soundboard</summary><div id="soundboard"></div></details>
+    </section>
+  </main>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="shouts" aria-hidden="true"></div>
+<div id="popups"></div>
+<div id="cine" hidden><video id="cineV" muted playsinline preload="auto"></video><div id="cineText"></div><div class="rec">KILLCAM</div><button id="cineSkip">Überspringen</button></div>
+
+<div id="settings" role="dialog" aria-label="Einstellungen" hidden><form>
+  <h2>Einstellungen</h2>
+  <fieldset><legend>3D-Killcams</legend>
+    <label><input type="radio" name="cine" value="all" id="c-all" checked><span>Immer</span></label>
+    <label><input type="radio" name="cine" value="some" id="c-some"><span>Manchmal</span></label>
+    <label><input type="radio" name="cine" value="none" id="c-none"><span>Nie</span></label>
+  </fieldset>
+  <label class="check"><input type="checkbox" id="calm"> Weniger Blitze und Wackeln</label>
+  <label class="check"><input type="checkbox" id="badges"> Normale Schachsymbole einblenden</label>
+  <button type="submit" class="go">Fertig</button>
+</form></div>
+
+<div id="ended" role="dialog" aria-label="Spielende" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
