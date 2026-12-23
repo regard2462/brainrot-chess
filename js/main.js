@@ -19,6 +19,11 @@ const opts = { cine: 'all', calm: fxState.calm, badges: false, sound: true, musi
 try { Object.assign(opts, JSON.parse(localStorage.getItem('brainrot-chess') || '{}')); } catch {}
 const saveOpts = () => { try { localStorage.setItem('brainrot-chess', JSON.stringify(opts)); } catch {} };
 
+// Laufende Partie überlebt ein Neuladen. Gespeichert wird nach jedem fertigen Zug.
+const KEEP = 'brainrot-partie';
+function keep() { try { if (over || !hist.length) localStorage.removeItem(KEEP); else localStorage.setItem(KEEP, JSON.stringify({ mode, me, hist, now: snap() })); } catch {} }
+function kept() { try { const k = JSON.parse(localStorage.getItem(KEEP)); return k?.hist?.length ? k : null; } catch { return null; } }
+
 // ---------- Brett ----------
 const FILES = 'abcdefgh', sqAt = (r, c) => flip ? FILES[7 - c] + (r + 1) : FILES[c] + (8 - r);
 const posOf = s => { const f = FILES.indexOf(s[0]), r = 8 - s[1]; return flip ? [7 - r, 7 - f] : [r, f]; };
@@ -160,7 +165,7 @@ async function turn(m) {
   else if (hangs(chess, m.to)) { const good = VALUE[m.piece] >= 5 && Math.random() < .3; chat.say(good ? 'brilliant' : 'blunder', 4, rot); if (good) { A.meme('brilliant'); fx.stars(...Object.values(fx.center(p.el)).slice(0, 2), 40, 1.3, ['#20c7f5', '#fff']); await fx.shout('BRILLANT!!', { size: 13, hold: 1000, color: '#20c7f5', sub: 'oder ein Unfall' }); } else { A.meme(pick(['confused', 'violin', 'bruh', 'ohio'])); give(m.color, -500); await fx.shout('BLUNDER ??', { size: 13, hold: 1000, color: '#ff1744', sub: `${KIND[m.piece]} steht gratis rum` }); } }
   else if (Math.random() < [.4, .5, .55, .65, .75][rot]) await randomEvent(rot);
   if (!alive()) return; if (epForced(chess)) { A.say('v_enpassant'); chat.say('epHint', 4, rot); fx.shout('EN PASSANT!', { size: 15, hold: 1000, sub: 'ist Pflicht', color: '#ff1744' }); }
-  busy = false; hud(); turnText(); next();
+  busy = false; keep(); hud(); turnText(); next();
 }
 async function next() {
   if (over || busy || human(chess.turn())) return; busy = true; hud(); const g = gen, t = performance.now(), r = await think(chess.fen(), mode); await sleep(Math.max(0, 650 - (performance.now() - t))); if (g !== gen || over) return;
@@ -169,7 +174,7 @@ async function next() {
 
 // ---------- Ende ----------
 async function finish(winner) {
-  over = true; const g = gen, mate = chess.isCheckmate(), loser = winner === 'w' ? 'b' : 'w'; hud(); A.setMusic(null);
+  over = true; keep(); const g = gen, mate = chess.isCheckmate(), loser = winner === 'w' ? 'b' : 'w'; hud(); A.setMusic(null);
   if (mate) {
     status('Schachmatt. Geh Gras anfassen.', true); const clip = `mate_xxx${loser}k`, saw = opts.cine !== 'none' && await cine.roll(clip); if (g !== gen) return; if (!saw) { A.play('nuke'); A.meme('mate'); }
     const k = [...map.values()].find(p => p.type === 'k' && p.color === loser); if (k) { const q = fx.center(k.el); fx.explode(q.x, q.y, 2); yeetVictim(k.el, k.body).then(() => { k.el.style.opacity = 0; }); }
@@ -180,17 +185,22 @@ async function finish(winner) {
 }
 
 // ---------- Rahmen ----------
-function menu() { gen++; over = true; busy = false; unpick(); $('#promo').hidden = true; $('#ended').hidden = true; $('#start').hidden = false; A.hush(); status('Bitte nehmen Sie Platz.'); }
+function menu() { $('#btnResume').hidden = !kept(); gen++; over = true; busy = false; unpick(); $('#promo').hidden = true; $('#ended').hidden = true; $('#start').hidden = false; A.hush(); status('Bitte nehmen Sie Platz.'); }
 function begin() {
   A.unlock(); gen++; mode = document.querySelector('[name=mode]:checked').value; me = document.querySelector('[name=side]:checked').value; opts.mode = mode; opts.side = me; saveOpts(); chess = new Chess(); hist = []; over = false; busy = false; iq = 130; rot = 0; epWarned = 0; aura = { w: 0, b: 0 }; gone = { w: [], b: [] }; document.body.dataset.rot = 0; runner.stop(); A.setMusic(null); flip = mode !== 'two' && me === 'b'; document.querySelectorAll('#shouts>*,#popups>*').forEach(e => e.remove());
   drawBoard(); setup(startList()); chat.clear(); $('#chatTitle').textContent = 'Publikum'; chat.line('Vereinsvorstand', 'Willkommen zum Donnerstagsschach. Wir bitten um Ruhe.'); $('#start').hidden = true; A.meme('vine', { bus: 'fx' }); A.play('tick'); cine.seen.clear(); hud(); turnText(); sqEl('e2')?.focus({ preventScroll: true }); next();
   [...map.values()].forEach((p, i) => anim(p.body, [{ transform: 'translateY(-300%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: i * 14, fill: 'backwards', easing: 'cubic-bezier(.4,0,.6,1.5)' }));
 }
+function resume() {
+  const k = kept(), c = new Chess(); try { for (const { move: m } of k.hist) c.move({ from: m.from, to: m.to, promotion: m.promotion }); } catch { try { localStorage.removeItem(KEEP); } catch {} $('#btnResume').hidden = true; return; }
+  A.unlock(); gen++; ({ mode, me, hist } = k); opts.mode = mode; opts.side = me; saveOpts(); apply(); sideRow(); chess = c; over = false; busy = false; epWarned = 0; ({ iq, aura, gone } = k.now); rot = 0; document.body.dataset.rot = 0; runner.stop(); A.setMusic(null); flip = mode !== 'two' && me === 'b';
+  drawBoard(); setup(k.now.list); $('#start').hidden = true; chat.line('Vereinsvorstand', 'Da sind Sie ja wieder. Leider.'); dumber(0); hud(); turnText(); next();
+}
 function undo() {
   if (busy || !hist?.length) return; A.unlock(); gen++; let n = mode === 'two' ? 1 : chess.turn() === me || over ? (hist.at(-1).move.color === me ? 1 : 2) : 1; n = Math.min(n, hist.length); let b; const who = hist.at(-n).move.color; while (n--) { b = hist.pop().before; chess.undo(); }
-  over = false; const keep = iq; ({ aura, gone } = { aura: b.aura, gone: b.gone }); iq = keep; $('#ended').hidden = true; setup(b.list); unpick(); give(who, -1000); A.say('v_aura'); fx.shout('SKILL ISSUE', { size: 13, hold: 800, color: '#ff1744', sub: '−1000 Aura' }); chat.say('undo', 3, rot); hud(); turnText(); next();
+  over = false; const dumb = iq; ({ aura, gone } = { aura: b.aura, gone: b.gone }); iq = dumb; $('#ended').hidden = true; setup(b.list); unpick(); give(who, -1000); A.say('v_aura'); fx.shout('SKILL ISSUE', { size: 13, hold: 800, color: '#ff1744', sub: '−1000 Aura' }); chat.say('undo', 3, rot); keep(); hud(); turnText(); next();
 }
-$('#btnStart').onclick = begin; $('#btnNew').onclick = menu; $('#btnUndo').onclick = undo;
+$('#btnStart').onclick = begin; $('#btnResume').onclick = resume; $('#btnNew').onclick = menu; $('#btnUndo').onclick = undo;
 $('#btnFlip').onclick = () => { if (busy) return; flip = !flip; drawBoard(); for (const [s, p] of map) place(p, s); unpick(); A.play('whoosh'); hud(); };
 const btnS = $('#btnSound'), btnM = $('#btnMusic');
 const sound = on => { opts.sound = on; A.setSound(on); btnS.textContent = on ? 'Ton an' : 'Ton aus'; btnS.setAttribute('aria-pressed', on); saveOpts(); }, music = on => { opts.music = on; A.toggleMusic(on); btnM.textContent = on ? 'Musik an' : 'Musik aus'; btnM.setAttribute('aria-pressed', on); saveOpts(); };
@@ -205,7 +215,7 @@ $('#soundboard').innerHTML = Object.values(MEMES).flat().map(f => `<button data-
 $('#soundboard').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { A.unlock(); A.say('memes/' + b.dataset.f); } };
 
 apply(); sound(opts.sound); music(opts.music); sideRow(); $('#cast').innerHTML = ['wr', 'bn', 'wk', 'bb', 'wq', 'br'].map(c => `<span>${pieceSVG(c[0], c[1])}</span>`).join('');
-chess = new Chess(); hist = []; flip = false; drawBoard(); setup(startList()); hud(); chat.line('Vereinsvorstand', 'Willkommen zum Donnerstagsschach. Wir bitten um Ruhe.'); chat.line('Dr. Wagenknecht', 'Ich freue mich auf eine gepflegte Partie.'); $('#btnStart').focus({ preventScroll: true });
+chess = new Chess(); hist = []; flip = false; drawBoard(); setup(startList()); hud(); chat.line('Vereinsvorstand', 'Willkommen zum Donnerstagsschach. Wir bitten um Ruhe.'); chat.line('Dr. Wagenknecht', 'Ich freue mich auf eine gepflegte Partie.'); $('#btnResume').hidden = !kept(); $(kept() ? '#btnResume' : '#btnStart').focus({ preventScroll: true });
 
 // Für Tests und Neugierige: brainrot.event('rohr'), brainrot.load(fen)
 window.brainrot = { get fen() { return chess.fen(); }, get busy() { return busy; }, get over() { return over; }, get iq() { return iq; }, get rot() { return rot; }, opts, events: EVENTS, event: n => EVENTS[n](), roll: cine.roll, dumber, tap, moves: () => legalMoves(chess).map(m => m.san),

@@ -15,7 +15,8 @@ Für GitHub Pages: *Settings → Pages → Deploy from a branch*, Ordner `/ (roo
 - **Gegner:** zu zweit an einem Gerät oder gegen NPC, Mid oder Sigma
 - **Bedienung:** antippen, ziehen oder Tastatur
 - **En passant ist Pflicht.** Ist es möglich, ist jeder andere Zug illegal. Das gilt auch für die Bots.
-- **Einstellungen:** 3D-Killcams immer, beim ersten Mal oder nie, außerdem ein ruhiger Modus ohne Blitze und Wackeln. Wer im System „Bewegung reduzieren“ aktiviert hat, startet im ruhigen Modus.
+- **Neu geladen?** Die laufende Partie lässt sich im Startmenü weiterspielen.
+- **Einstellungen:** 3D-Killcams immer, manchmal oder nie, außerdem ein ruhiger Modus ohne Blitze und Wackeln. Wer im System „Bewegung reduzieren“ aktiviert hat, startet im ruhigen Modus.
 
 ## Aufbau
 
